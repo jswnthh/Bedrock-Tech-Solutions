@@ -53,7 +53,6 @@ if (serviceWheel) {
       choice.hidden = slot > visibleRadius * 2;
       choice.tabIndex = i === active ? 0 : -1;
       choice.setAttribute('aria-pressed', String(i === active));
-      choice.dataset.slot = slot;
       choice.style.order = slot;
     });
     count.textContent = `${active + 1} / ${services.length}`;
@@ -78,6 +77,30 @@ if (serviceWheel) {
     selectService(active + step);
     choices[active].focus();
   });
+
+  let wheelDistance = 0;
+  let lastWheelEvent = -Infinity;
+
+  index.addEventListener('wheel', event => {
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+    event.preventDefault();
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 :
+      event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? index.clientHeight : 1;
+    const distance = event.deltaY * unit;
+    if (event.timeStamp - lastWheelEvent > 150 || Math.sign(wheelDistance) !== Math.sign(distance)) {
+      wheelDistance = 0;
+    }
+    lastWheelEvent = event.timeStamp;
+    wheelDistance += distance;
+    if (Math.abs(wheelDistance) < 40) return;
+
+    const focusWasInIndex = index.contains(document.activeElement);
+    selectService(active + Math.sign(wheelDistance));
+    if (focusWasInIndex) choices[active].focus({preventScroll: true});
+    wheelDistance = 0;
+  }, {passive: false});
 
   details.setAttribute('aria-live', 'polite');
   details.setAttribute('aria-atomic', 'true');

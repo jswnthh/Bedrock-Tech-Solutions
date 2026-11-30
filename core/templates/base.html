@@ -6,56 +6,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description"
-    content="Bedrock Tech Solutions designs, installs and supports dependable IT infrastructure.">
-  <title>{% block title %}Bedrock Tech Solutions - IT Infrastructure & Support{% endblock %}</title>
+    content="Bedrock Tech Solutions plans, installs and supports IT infrastructure for businesses.">
+  <meta property="og:title" content="Bedrock Tech Solutions">
+  <meta property="og:description" content="Networks, security and IT support for businesses.">
+  <meta property="og:type" content="website">
+  <title>{% block title %}Bedrock Tech Solutions | IT Infrastructure &amp; Support{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Redaction+10:ital,wght@0,400;1,400&amp;display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 
-<body>
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="Bedrock Tech Solutions home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>Bedrock <small>Tech Solutions</small></span>
-    </a>
-
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span>Menu</span><span class="menu-icon" aria-hidden="true"></span>
-    </button>
-
-    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-      <a href="#work">Solutions</a>
-      <a href="#services">Services</a>
-      <a href="#company">About</a>
-      <a href="#contact">Contact</a>
-      <a class="nav-cta nav-cta-mobile" href="#contact">Get in touch <span aria-hidden="true">→</span></a>
-    </nav>
-
-    <a class="nav-cta header-cta" href="#contact">Get in touch <span aria-hidden="true">→</span></a>
+<body id="top">
+  <a class="skip-link button" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Bedrock <small>Tech Solutions</small></span>
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+        Menu <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="#work">Services</a>
+        <a href="#company">About</a>
+        <a class="button" href="#contact">Request a quote</a>
+      </nav>
+    </div>
   </header>
 
-  {% block content %} {% endblock %}
+  {% block content %}{% endblock %}
 
   <footer class="site-footer">
-    <div class="footer-brand">
-      <a class="brand brand-footer" href="#top"><span class="brand-mark" aria-hidden="true"></span><span>Bedrock
-          <small>Tech Solutions</small></span></a>
-      <p>IT Infrastructure & Solutions</p>
-    </div>
-    <nav aria-label="Footer navigation">
-      <a href="#services">Services</a>
-      <a href="#work">Projects</a>
-      <a href="#company">Company</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="footer-meta">
-      <p>Systems / Support / Continuity</p>
-      <p>© 2026 Bedrock Tech Solutions</p>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Bedrock <small>Tech Solutions</small></span>
+      </a>
+      <nav aria-label="Footer navigation">
+        <a href="#work">Services</a>
+        <a href="#company">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <p>© {% now "Y" %} Bedrock Tech Solutions</p>
     </div>
   </footer>
 
