@@ -31,10 +31,16 @@
       </div>
       {% empty %}
       {% for project in projects %}
-      <div>{% if project.image_src %}<img src="{{ project.image_src }}" loading="lazy" alt="">{% else %}{{
-        forloop.counter }}{% endif %}</div>
+      <div>
+        {% if project.image_src %}
+        <img src="{{ project.image_src }}" loading="lazy" alt="">
+        {% else %}
+        {{ forloop.counter }}
+        {% endif %}
+      </div>
       {% empty %}
-      {% for number in "1234567" %}<div>{{ number }}</div>{% endfor %}
+      {% for number in "1234567" %}
+      <div>{{ number }}</div>
       {% endfor %}
       {% endfor %}
     </div>

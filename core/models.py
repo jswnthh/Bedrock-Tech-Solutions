@@ -32,6 +32,9 @@ class Project(ShowcaseEntry):
     class Meta:
         ordering = ('-completed_on', 'title', 'pk')
 
+    def __str__(self):
+        return self.title
+
 
 class Testimonial(models.Model):
     attribution = models.CharField(max_length=160)
@@ -46,7 +49,7 @@ class Testimonial(models.Model):
     def image_src(self):
         if self.image:
             return static(f'images/{self.image.name}')
-        return ''
+        return 
 
     def __str__(self):
         return self.attribution
