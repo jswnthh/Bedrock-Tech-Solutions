@@ -1,6 +1,8 @@
 from datetime import timedelta
+from unittest.mock import patch
 
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -55,3 +57,42 @@ class ShowcaseTests(TestCase):
         self.assertContains(response, '<h3>Office network installation</h3>', html=True)
         self.assertNotContains(response, 'Draft storage upgrade')
         self.assertNotContains(response, 'Scheduled Wi-Fi installation')
+
+    def test_public_content_and_about_links(self):
+        Project.objects.create(
+            title='Sample: Office network upgrade', completed_on=timezone.localdate(),
+            is_published=True,
+        )
+        for route in ('home', 'products', 'projects'):
+            response = self.client.get(reverse(route))
+            self.assertContains(response, 'href="/#company"', count=2)
+            self.assertNotContains(response, 'Sample:')
+            if route != 'products':
+                self.assertContains(response, 'Project write-ups will appear here once published.')
+            if route == 'home':
+                self.assertContains(response, 'id="company"', count=1)
+                self.assertNotContains(response, 'Freelance Opportunities')
+
+
+@override_settings(CONTACT_RECIPIENT_EMAIL='quotes@example.invalid')
+class QuoteTests(TestCase):
+    data = {'name': 'Test', 'email': 'test@example.invalid', 'message': 'Check form'}
+
+    def test_delivery(self):
+        response = self.client.post(reverse('home'), self.data)
+        self.assertContains(response, 'Enquiry received')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['quotes@example.invalid'])
+        self.assertIn(self.data['message'], mail.outbox[0].body)
+
+    def test_invalid_email(self):
+        response = self.client.post(reverse('home'), {**self.data, 'email': 'invalid'})
+        self.assertContains(response, 'Enter a valid email address.')
+        self.assertEqual(mail.outbox, [])
+
+    def test_delivery_failure_preserves_input(self):
+        with self.assertLogs('core.views', level='ERROR'), patch('core.views.send_mail', side_effect=OSError):
+            response = self.client.post(reverse('home'), self.data)
+        self.assertContains(response, 'role="alert"')
+        self.assertContains(response, self.data['message'])
+        self.assertNotContains(response, 'Enquiry received')

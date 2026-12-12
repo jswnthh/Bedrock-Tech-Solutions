@@ -57,7 +57,9 @@ def products(request):
 
 
 def published_projects():
-    return Project.objects.filter(is_published=True, completed_on__lte=timezone.localdate())
+    return Project.objects.filter(
+        is_published=True, completed_on__lte=timezone.localdate(),
+    ).exclude(title__istartswith='Sample:')
 
 
 def projects(request):

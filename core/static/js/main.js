@@ -67,7 +67,7 @@ if (serviceWheel) {
   const index = serviceWheel.querySelector('.service-wheel-index');
   const controls = serviceWheel.querySelector('.service-wheel-controls');
   const count = controls.querySelector('.service-wheel-count');
-  const visibleRadius = 2;
+  const compact = window.matchMedia('(max-width: 48rem)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const wheelAnimations = new Map();
   let active = 0;
@@ -88,7 +88,7 @@ if (serviceWheel) {
         { transform: `translateY(${offset}px)`, opacity },
         { transform: 'translateY(0)', opacity: 1 },
       ],
-      { duration: 1000, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)' },
+      { duration: 320, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)' },
     );
     wheelAnimations.set(element, animation);
     animation.onfinish = () => {
@@ -112,6 +112,7 @@ if (serviceWheel) {
 
     const forwardSteps = (next - active + services.length) % services.length;
     const direction = forwardSteps <= services.length / 2 ? 1 : -1;
+    const visibleRadius = compact.matches ? 1 : 2;
     active = next;
     services.forEach((service, i) => {
       service.hidden = i !== active;
@@ -158,26 +159,7 @@ if (serviceWheel) {
     choices[active].focus();
   });
 
-  let wheelLocked = false;
-  let unlockTimer;
-
-  index.addEventListener('wheel', event => {
-    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-      event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-
-    event.preventDefault();
-
-    // Stay locked until the wheel has been quiet for 150 ms.
-    clearTimeout(unlockTimer);
-    unlockTimer = setTimeout(() => { wheelLocked = false; }, 150);
-    if (wheelLocked) return;
-    if (Math.abs(event.deltaY) < 4) return;
-
-    wheelLocked = true;
-    const focusWasInIndex = index.contains(document.activeElement);
-    selectService(active + Math.sign(event.deltaY));
-    if (focusWasInIndex) choices[active].focus({ preventScroll: true });
-  }, { passive: false });
+  compact.addEventListener('change', () => selectService(active, false));
 
   details.setAttribute('aria-live', 'polite');
   details.setAttribute('aria-atomic', 'true');
@@ -187,4 +169,27 @@ if (serviceWheel) {
   serviceWheel.classList.add('is-enhanced');
   index.hidden = false;
   controls.hidden = false;
+}
+
+const quoteForm = document.querySelector('.quote-form');
+
+if (quoteForm) {
+  const submit = quoteForm.querySelector('[type="submit"]');
+  const label = submit.textContent;
+
+  quoteForm.addEventListener('submit', event => {
+    if (submit.disabled) {
+      event.preventDefault();
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = 'Sending…';
+    quoteForm.setAttribute('aria-busy', 'true');
+  });
+
+  window.addEventListener('pageshow', () => {
+    submit.disabled = false;
+    submit.textContent = label;
+    quoteForm.removeAttribute('aria-busy');
+  });
 }
