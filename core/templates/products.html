@@ -1,0 +1,15 @@
+{% extends "showcase.html" %}
+
+{% block title %}Products | Bedrock Tech Solutions{% endblock %}
+{% block section_label %}Products{% endblock %}
+{% block heading %}Hardware &amp; equipment{% endblock %}
+{% block intro %}Explore equipment for your workstations, network, servers, and storage.{% endblock %}
+
+{% block entries %}
+<ul class="showcase-grid" role="list" aria-label="Hardware and equipment">
+  {% for product in products %}
+    {% include "showcase_entry.html" with entry=product only %}
+  {% endfor %}
+</ul>
+<a class="button showcase-action" href="{% url 'home' %}#contact">Request a hardware quote</a>
+{% endblock %}

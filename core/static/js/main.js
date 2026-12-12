@@ -23,6 +23,42 @@ if (menuButton && navigation) {
   });
 }
 
+const projectStack = document.querySelector('.project-stack--scroll');
+
+if (projectStack && 'ResizeObserver' in window) {
+  const items = [...projectStack.querySelectorAll('.project-stack-item')];
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const inset = 16;
+  const offset = 24;
+  const pin = index => inset + index * offset;
+  let frame = 0;
+
+  items.forEach((item, index) => item.style.setProperty('--stack-top', `${pin(index)}px`));
+
+  function updateStack() {
+    frame = 0;
+    const viewportHeight = document.documentElement.clientHeight;
+    const heights = items.map(item => item.offsetHeight);
+    const active = !motion.matches && items.every(
+      (_, index) => heights[index] + pin(index) <= viewportHeight
+    );
+    const last = items.length - 1;
+    projectStack.toggleAttribute('data-stacked', active);
+    const tail = active ? viewportHeight - pin(last) - heights[last] + 32 : 0;
+    projectStack.style.setProperty('--stack-end-space', `${tail}px`);
+  }
+
+  function scheduleStack() {
+    if (!frame) frame = requestAnimationFrame(updateStack);
+  }
+
+  const observer = new ResizeObserver(scheduleStack);
+  items.forEach(item => observer.observe(item));
+  window.addEventListener('resize', scheduleStack);
+  motion.addEventListener('change', scheduleStack);
+  scheduleStack();
+}
+
 const serviceWheel = document.querySelector('.service-wheel');
 
 if (serviceWheel) {
@@ -32,6 +68,8 @@ if (serviceWheel) {
   const controls = serviceWheel.querySelector('.service-wheel-controls');
   const count = controls.querySelector('.service-wheel-count');
   const visibleRadius = 2;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const wheelAnimations = new Map();
   let active = 0;
 
   const choices = services.map((service, position) => {
@@ -44,8 +82,37 @@ if (serviceWheel) {
     return button;
   });
 
-  function selectService(position) {
-    active = (position + services.length) % services.length;
+  function animateIn(element, offset, opacity) {
+    const animation = element.animate(
+      [
+        { transform: `translateY(${offset}px)`, opacity },
+        { transform: 'translateY(0)', opacity: 1 },
+      ],
+      { duration: 1000, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)' },
+    );
+    wheelAnimations.set(element, animation);
+    animation.onfinish = () => {
+      if (wheelAnimations.get(element) === animation) wheelAnimations.delete(element);
+    };
+  }
+
+  function selectService(position, animate = true) {
+    const next = (position + services.length) % services.length;
+    const shouldAnimate = animate && next !== active && !index.hidden && !reducedMotion.matches;
+    const previousRows = new Map();
+    if (shouldAnimate) {
+      choices.filter(choice => !choice.hidden).forEach(choice => {
+        previousRows.set(choice, choice.getBoundingClientRect().top);
+      });
+    }
+    if (next !== active) {
+      wheelAnimations.forEach(animation => animation.cancel());
+      wheelAnimations.clear();
+    }
+
+    const forwardSteps = (next - active + services.length) % services.length;
+    const direction = forwardSteps <= services.length / 2 ? 1 : -1;
+    active = next;
     services.forEach((service, i) => {
       service.hidden = i !== active;
       const choice = choices[i];
@@ -56,6 +123,19 @@ if (serviceWheel) {
       choice.style.order = slot;
     });
     count.textContent = `${active + 1} / ${services.length}`;
+
+    if (shouldAnimate) {
+      const visibleChoices = choices.filter(choice => !choice.hidden);
+      const rowPositions = visibleChoices.map(choice => choice.getBoundingClientRect().top);
+      visibleChoices.forEach((choice, i) => {
+        const previousTop = previousRows.get(choice);
+        const entering = previousTop === undefined;
+        const offset = entering ? direction * 20 : previousTop - rowPositions[i];
+        animateIn(choice, offset, entering ? 0 : 1);
+      });
+      animateIn(count, direction * 6, 0.4);
+      animateIn(services[active].querySelector('p'), direction * 8, 0.4);
+    }
   }
 
   function selectFromHash() {
@@ -71,36 +151,33 @@ if (serviceWheel) {
   });
 
   index.addEventListener('keydown', event => {
-    const step = {ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1}[event.key];
+    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
     selectService(active + step);
     choices[active].focus();
   });
 
-  let wheelDistance = 0;
-  let lastWheelEvent = -Infinity;
+  let wheelLocked = false;
+  let unlockTimer;
 
   index.addEventListener('wheel', event => {
     if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-        event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
 
     event.preventDefault();
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 :
-      event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? index.clientHeight : 1;
-    const distance = event.deltaY * unit;
-    if (event.timeStamp - lastWheelEvent > 150 || Math.sign(wheelDistance) !== Math.sign(distance)) {
-      wheelDistance = 0;
-    }
-    lastWheelEvent = event.timeStamp;
-    wheelDistance += distance;
-    if (Math.abs(wheelDistance) < 40) return;
 
+    // Stay locked until the wheel has been quiet for 150 ms.
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(() => { wheelLocked = false; }, 150);
+    if (wheelLocked) return;
+    if (Math.abs(event.deltaY) < 4) return;
+
+    wheelLocked = true;
     const focusWasInIndex = index.contains(document.activeElement);
-    selectService(active + Math.sign(wheelDistance));
-    if (focusWasInIndex) choices[active].focus({preventScroll: true});
-    wheelDistance = 0;
-  }, {passive: false});
+    selectService(active + Math.sign(event.deltaY));
+    if (focusWasInIndex) choices[active].focus({ preventScroll: true });
+  }, { passive: false });
 
   details.setAttribute('aria-live', 'polite');
   details.setAttribute('aria-atomic', 'true');

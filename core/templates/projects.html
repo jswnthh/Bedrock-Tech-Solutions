@@ -1,0 +1,19 @@
+{% extends "showcase.html" %}
+
+{% block title %}Projects | Bedrock Tech Solutions{% endblock %}
+{% block section_label %}Projects{% endblock %}
+{% block heading %}Completed projects{% endblock %}
+{% block intro %}Browse past IT infrastructure installations and upgrades.{% endblock %}
+
+{% block entries %}
+{% if projects %}
+  <ul class="showcase-grid" role="list" aria-label="Completed projects">
+    {% for project in projects %}
+      {% include "showcase_entry.html" with entry=project only %}
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="showcase-empty">Project write-ups will appear here once published.</p>
+{% endif %}
+<a class="button showcase-action" href="{% url 'home' %}#contact">Discuss your project</a>
+{% endblock %}

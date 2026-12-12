@@ -16,12 +16,28 @@
   --mono: 'IBM Plex Mono', monospace;
   --gutter: clamp(1rem, 5vw, 5rem);
   --header-height: 4.75rem;
+  --glass-fill: rgb(255 253 247 / 76%);
+  --glass-rim: rgb(255 255 255 / 82%);
+  --glass-shadow: 0 12px 32px rgb(87 61 24 / 10%);
+  --glass-wash:
+    radial-gradient(ellipse at 12% 16%, rgb(246 189 67 / 24%), transparent 54%),
+    radial-gradient(ellipse at 90% 75%, rgb(205 144 95 / 20%), transparent 58%);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -145,6 +161,7 @@ button {
 }
 
 .site-nav a:hover,
+.site-nav a[aria-current="page"],
 .site-footer nav a:hover {
   text-decoration-color: currentColor;
 }
@@ -378,6 +395,12 @@ button {
   font-size: .875rem;
 }
 
+.site-footer nav {
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  row-gap: 0;
+}
+
 @media (max-width: 48rem) {
   .section-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -386,13 +409,6 @@ button {
   .footer-inner {
     flex-wrap: wrap;
   }
-}
-
-@media (max-width: 37.5rem) {
-  :root {
-    --header-height: 4.25rem;
-  }
-
   .header-inner {
     flex-wrap: wrap;
   }
@@ -415,6 +431,12 @@ button {
     align-items: stretch;
     flex-direction: column;
     gap: .5rem;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  :root {
+    --header-height: 4.25rem;
   }
 
   .hero {
@@ -550,7 +572,7 @@ button {
 .service-wheel-index {
   grid-area: index;
   display: grid;
-  grid-template-rows: repeat(5, minmax(3.5rem, 1fr));
+  grid-template-rows: repeat(5, clamp(4.5rem, 6vw, 5.5rem));
   align-content: center;
   gap: .5rem;
   padding: 1.5rem clamp(1rem, 3vw, 3rem);
@@ -579,5 +601,251 @@ button {
 @media (max-width: 48rem) {
   .service-wheel.is-enhanced {
     grid-template-areas: "heading" "index" "detail" "controls";
+  }
+
+  .service-wheel-index {
+    grid-template-rows: repeat(5, 5rem);
+  }
+}
+
+.testimonial-source {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.testimonial-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--parchment);
+}
+
+.testimonial-card blockquote {
+  margin: 0;
+}
+
+.testimonial-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-weight: 700;
+}
+
+.testimonial-avatar {
+  display: grid;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--ochre);
+  font: 500 .875rem var(--mono);
+}
+
+@media (max-width: 56rem) {
+  .testimonial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .testimonial-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.showcase-heading {
+  padding-block: clamp(3rem, 8vw, 6rem);
+  background: var(--parchment);
+  border-bottom: 1px solid var(--rule);
+}
+
+.showcase-heading h1 {
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.showcase-heading .section-intro {
+  max-width: 48ch;
+}
+
+.showcase-content {
+  padding-block: clamp(2rem, 6vw, 4rem);
+  overflow-wrap: anywhere;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase-entry {
+  height: 100%;
+  background: var(--field);
+  border: 1px solid var(--rule);
+}
+
+.showcase-entry img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  background: var(--parchment);
+  border-bottom: 1px solid var(--rule);
+}
+
+.showcase-entry-copy {
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.showcase-entry-copy h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  margin-bottom: .5rem;
+}
+
+.showcase-entry-copy h2 + p,
+.showcase-empty {
+  color: var(--muted);
+}
+
+.showcase-action {
+  margin-top: 2rem;
+}
+
+.home-projects {
+  background: var(--parchment);
+}
+
+.home-projects header {
+  margin-bottom: 2rem;
+}
+
+.project-stack-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-stack-item + .project-stack-item {
+  margin-top: 1.5rem;
+}
+
+.project-stack-item .showcase-entry {
+  overflow-wrap: anywhere;
+}
+
+.project-stack-item img {
+  max-height: min(16rem, 28svh);
+}
+
+.project-stack-item h3 + p {
+  max-width: 65ch;
+  margin-top: .5rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-stack--scroll .project-stack-item + .project-stack-item {
+    margin-top: 3rem;
+  }
+
+  .project-stack--scroll[data-stacked] .project-stack-list {
+    padding-bottom: var(--stack-end-space, 0px);
+  }
+
+  .project-stack--scroll[data-stacked] .project-stack-item {
+    position: sticky;
+    top: var(--stack-top);
+  }
+
+  .project-stack--scroll .showcase-entry {
+    min-height: min(28rem, 60svh);
+    box-shadow: 0 .5rem 1rem rgb(38 31 24 / 12%);
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.work,
+.home-projects,
+.testimonials,
+.contact,
+.showcase {
+  background-image: var(--glass-wash);
+}
+
+.hero-copy {
+  width: min(100% - var(--gutter) * 2, 62rem);
+  margin-block: clamp(2.5rem, 10svh, 6rem);
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+}
+
+.quote-form,
+.service-wheel.is-enhanced .service-list {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.hero-copy,
+.quote-form,
+.service-wheel.is-enhanced .service-list,
+.testimonial-card,
+.showcase-entry {
+  background-color: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.showcase-entry img {
+  border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .hero-copy,
+  .quote-form,
+  .service-wheel.is-enhanced .service-list,
+  .testimonial-card,
+  .showcase-entry {
+    background-color: var(--glass-fill);
+    border-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hero-copy,
+  .quote-form,
+  .service-wheel.is-enhanced .service-list,
+  .testimonial-card,
+  .showcase-entry {
+    background-color: var(--field);
+    border-color: var(--rule);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

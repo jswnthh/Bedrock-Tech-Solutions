@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main id="main" class="showcase" tabindex="-1">
+  <header class="showcase-heading">
+    <div class="wrap">
+      <p class="section-label">{% block section_label %}{% endblock %}</p>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p class="section-intro">{% block intro %}{% endblock %}</p>
+    </div>
+  </header>
+  <div class="wrap showcase-content">
+    {% block entries %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

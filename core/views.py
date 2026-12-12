@@ -6,6 +6,9 @@ from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.shortcuts import render
+from django.utils import timezone
+
+from .models import Product, Project
 
 
 logger = logging.getLogger(__name__)
@@ -17,9 +20,54 @@ SERVICES = (
     'Other / unsure',
 )
 
+PRODUCT_CATEGORIES = (
+    {
+        'category': 'Computing',
+        'title': 'PCs & workstations',
+        'description': 'Custom desktop systems for office software and specialist workloads.',
+    },
+    {
+        'category': 'Compute infrastructure',
+        'title': 'Servers',
+        'description': 'Hardware for business applications, shared resources, and centralized access.',
+    },
+    {
+        'category': 'Connectivity',
+        'title': 'Networking & Wi-Fi',
+        'description': 'Routers, managed switches, firewalls, and wireless access points.',
+    },
+    {
+        'category': 'Physical security',
+        'title': 'CCTV equipment',
+        'description': 'Network cameras and recording equipment for site monitoring.',
+    },
+    {
+        'category': 'Data protection',
+        'title': 'Storage & backup',
+        'description': 'NAS and RAID equipment for shared storage and backup systems.',
+    },
+)
+
+
+def products(request):
+    published_products = Product.objects.filter(is_published=True)
+    return render(request, 'products.html', {
+        'products': published_products or PRODUCT_CATEGORIES,
+    })
+
+
+def published_projects():
+    return Project.objects.filter(is_published=True, completed_on__lte=timezone.localdate())
+
+
+def projects(request):
+    return render(request, 'projects.html', {
+        'projects': published_projects(),
+    })
+
 
 def home(request):
-    context = {'services': SERVICES}
+    context = {'services': SERVICES, 'projects': published_projects()[:3]}
 
     if request.method == 'POST':
         enquiry = {

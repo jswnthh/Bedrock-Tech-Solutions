@@ -80,28 +80,96 @@
     </div>
   </section>
 
-  <section class="company section" id="company" aria-labelledby="company-title">
-    <div class="wrap section-layout">
+  <section class="home-projects section" id="projects" aria-labelledby="home-projects-title">
+    <header class="wrap">
+      <h2 id="home-projects-title">Projects</h2>
+      <a class="button showcase-action" href="{% url 'projects' %}">View all projects</a>
+    </header>
+    {% if projects %}
+      <div class="wrap project-stack{% if projects|length > 1 %} project-stack--scroll{% endif %}">
+        <ul class="project-stack-list" role="list" aria-label="Recent projects">
+          {% for project in projects %}
+          {% include "showcase_entry.html" with entry=project project_stack=True only %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <p class="wrap showcase-empty">Project write-ups will appear here once published.</p>
+    {% endif %}
+  </section>
+
+  <section class="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="wrap">
       <header>
-        <p class="section-label">About Bedrock</p>
-        <h2 id="company-title">From planning to ongoing support.</h2>
-        <p class="section-intro">We bring planning, installation and maintenance together so your team knows how the
-          work will happen and who to call afterward.</p>
+        <p class="section-label">Testimonials</p>
+        <h2 id="testimonials-title">What people are saying</h2>
+        <p class="testimonial-source">Sample testimonials for the Freelance Opportunities newsletter.</p>
       </header>
-      <ol class="process" data-moment="type">
-        <li>
-          <h3>Planning</h3>
-          <p>Start with your current setup and what your team needs from it.</p>
-        </li>
-        <li>
-          <h3>Installation</h3>
-          <p>Set up and test the equipment and systems your business will use.</p>
-        </li>
-        <li>
-          <h3>Support</h3>
-          <p>Maintain those systems and help your team troubleshoot issues.</p>
-        </li>
-      </ol>
+      <div class="testimonial-grid">
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“Freelancing is a constantly moving beast that is always growing, shaking, and shifting - the newsletter
+              helps me keep an eye on where industry changes are happening as well as potential updates to my work
+              processes and opportunities.”</p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">BS</span>
+            <span>B Soth</span>
+          </figcaption>
+        </figure>
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“My trajectory of my career has evolved since subscribing! Opportunities galore right on my doorstep.
+              These email weekly empower me and have been great source of inspiration and motivation.”</p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">C</span>
+            <span>Cilla</span>
+          </figcaption>
+        </figure>
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“It makes it a lot easier to find jobs to share with my fellow freelancers. No more hopping around from
+              site to site, trying to find freelance positions in all kinds of different places. Your newsletter has
+              them all!”</p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">MS</span>
+            <span>Marilyn Starkenberg</span>
+          </figcaption>
+        </figure>
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“This is the newsletter that I always open because it is full of opportunities. I also appreciate how
+              often you ask job posters about their rates - it makes me feel like you are looking out for your list.”
+            </p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">S</span>
+            <span>Sharon</span>
+          </figcaption>
+        </figure>
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“I like Freelance Opportunities because it provides me with encouragement on top of the opportunities
+              that the person putting the newsletter together takes the time to accumulate and share.”</p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">AR</span>
+            <span>Ashlee Reyes</span>
+          </figcaption>
+        </figure>
+        <figure class="testimonial-card">
+          <blockquote>
+            <p>“Freelance Opportunities is one of the highlights of my week! The jobs are well-researched and her
+              mid-week check-in is extremely insightful and helpful. I highly recommend subscribing!”</p>
+          </blockquote>
+          <figcaption>
+            <span class="testimonial-avatar" aria-hidden="true">MB</span>
+            <span>Markey Battle</span>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 

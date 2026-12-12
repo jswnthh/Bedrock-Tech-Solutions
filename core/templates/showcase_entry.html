@@ -1,0 +1,20 @@
+<li{% if project_stack %} class="project-stack-item"{% endif %}>
+  <article class="showcase-entry">
+    {% if entry.image_url %}
+      <img src="{{ entry.image_url }}" alt="{{ entry.image_alt }}" loading="lazy" width="640" height="400">
+    {% endif %}
+    <div class="showcase-entry-copy">
+      <p class="section-label">
+        {{ entry.category }}{% if entry.completed_on %} ·
+          <time datetime="{{ entry.completed_on|date:'Y-m-d' }}">{{ entry.completed_on|date:"F Y" }}</time>
+        {% endif %}
+      </p>
+      {% if project_stack %}
+        <h3>{{ entry.title }}</h3>
+      {% else %}
+        <h2>{{ entry.title }}</h2>
+      {% endif %}
+      <p>{{ entry.description|linebreaksbr }}</p>
+    </div>
+  </article>
+</li>
