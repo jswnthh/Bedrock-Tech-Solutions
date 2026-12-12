@@ -42,5 +42,11 @@ class Testimonial(models.Model):
     class Meta:
         ordering = ('-pk',)
 
+    @property
+    def image_src(self):
+        if self.image:
+            return static(f'images/{self.image.name}')
+        return ''
+
     def __str__(self):
         return self.attribution
