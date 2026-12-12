@@ -513,6 +513,52 @@ em {
   padding-block: clamp(2rem, 6vh, 5rem);
 }
 
+.enquiry-toast {
+    position: fixed;
+    top: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 1rem 1.75rem;
+
+    background: rgb(38 31 24 / 94%);
+    color: var(--paper);
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 1rem;
+
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgb(38 31 24 / 20%);
+    text-align: center;
+
+    animation: toast-enter 350ms ease-out;
+}
+
+.enquiry-toast p {
+    margin-top: .3rem;
+    font-size: .875rem;
+    color: rgb(255 249 237 / 75%);
+}
+
+@keyframes toast-enter {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -20px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enquiry-toast {
+        animation: none;
+    }
+}
+
 .service-wheel.is-enhanced {
   max-width: 90rem;
   width: calc(100% - 2 * var(--gutter));

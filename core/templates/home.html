@@ -2,6 +2,18 @@
 {% load static %}
 
 {% block content %}
+{% if sent or contact_error %}
+<div class="enquiry-toast" role="status">
+    <strong>Thank you for reaching out.</strong>
+    <p>
+        {% if sent %}
+            Your enquiry has been submitted.
+        {% else %}
+            Delivery could not be confirmed. Please try again later.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
     <img class="hero-art" src="{% static 'images/mesa.webp' %}" alt="" width="1774" height="887"

@@ -198,22 +198,48 @@ if (serviceWheel) {
 const quoteForm = document.querySelector('.quote-form');
 
 if (quoteForm) {
-  const submit = quoteForm.querySelector('[type="submit"]');
-  const label = submit.textContent;
+    const submit = quoteForm.querySelector('[type="submit"]');
+    const label = submit.textContent;
 
-  quoteForm.addEventListener('submit', event => {
-    if (submit.disabled) {
-      event.preventDefault();
-      return;
-    }
-    submit.disabled = true;
-    submit.textContent = 'Sending…';
-    quoteForm.setAttribute('aria-busy', 'true');
-  });
+    quoteForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
 
-  window.addEventListener('pageshow', () => {
-    submit.disabled = false;
-    submit.textContent = label;
-    quoteForm.removeAttribute('aria-busy');
-  });
+        if (submit.disabled) return;
+
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+
+        try {
+            const response = await fetch(quoteForm.action, {
+                method: 'POST',
+                body: new FormData(quoteForm)
+            });
+
+            if (!response.ok) throw new Error('Request failed');
+
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const toast = doc.querySelector('.enquiry-toast');
+
+            if (toast) {
+                document.querySelector('.enquiry-toast')?.remove();
+                document.body.appendChild(toast);
+
+                setTimeout(() => toast.remove(), 6000);
+            }
+        } catch (error) {
+            alert('Unable to process your request. Please try again.');
+        } finally {
+            submit.disabled = false;
+            submit.textContent = label;
+        }
+    });
+}
+
+const toast = document.querySelector('.enquiry-toast');
+
+if (toast) {
+    setTimeout(() => {
+        toast.remove();
+    }, 6000);
 }
