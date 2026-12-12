@@ -1,4 +1,5 @@
 from django.db import models
+from django.templatetags.static import static
 
 class ShowcaseEntry(models.Model):
     title = models.CharField(max_length=160)
@@ -15,10 +16,9 @@ class ShowcaseEntry(models.Model):
 
     @property
     def image_src(self):
-        return self.image.url if self.image else self.image_url
-
-    def __str__(self):
-        return self.title
+        if self.image:
+            return static(f'images/{self.image.name}')
+        return self.image_url
 
 
 class Product(ShowcaseEntry):
