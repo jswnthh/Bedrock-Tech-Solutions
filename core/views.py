@@ -8,6 +8,7 @@ from django.core.validators import validate_email
 from django.shortcuts import render
 from django.utils import timezone
 
+from .checks import check_enquiry_mail
 from .models import Product, Project
 
 
@@ -89,7 +90,7 @@ def home(request):
 
         if 'contact_error' not in context:
             delivered = 0
-            if settings.CONTACT_RECIPIENT_EMAIL:
+            if not check_enquiry_mail():
                 try:
                     delivered = send_mail(
                         subject=f'Website enquiry: {enquiry["service"] or "General"}',
@@ -101,9 +102,9 @@ def home(request):
                         recipient_list=[settings.CONTACT_RECIPIENT_EMAIL],
                     )
                 except (OSError, SMTPException):
-                    logger.exception('Unable to send website enquiry')
+                    logger.error('Unable to send website enquiry')
 
-            if delivered:
+            if delivered == 1:
                 context['sent'] = True
                 del context['enquiry']
             else:

@@ -2,15 +2,29 @@
 
 12 December 2026 | [Evidence, severity, effort and impact](TECHNICAL_AUDIT.md)
 
-All work is proposed. Review the audit before editing application code. The separate [design review gate](DESIGN_ROADMAP.md#review-gate) remains open. No approval for P2 or P3 is implied. Each checkbox is independently reviewable. Include tests with the relevant fix.
+Only T01, T02 and T07 were authorized for this pass. See the [installation and deployment instructions](../README.md). The separate [design review gate](DESIGN_ROADMAP.md#review-gate) remains open. No approval for P2 or P3 is implied. Each checkbox is independently reviewable. Include tests with the relevant fix.
 
 ## 1. Establish a reproducible release baseline
 
-- [ ] **T07** Record supported Python and tested Django dependencies. Demonstrate a clean install, advisory review, system checks and six baseline tests in a disposable environment.
+- [x] **T07** Record supported Python and tested Django dependencies. Demonstrate a clean install, advisory review, system checks and six baseline tests in a disposable environment.
 - [ ] **T04** Preserve a backup before untracking SQLite. Verify a fresh database migrates and a separate backup restores. Confirm no runtime data appears in Git status.
-- [ ] **T02** Configure static collection outside source. Verify dry-run and actual collection in staging, then request the hero, CSS, JS and admin assets with debug off.
+- [x] **T02** Configure a separate collection directory. Test dry-run, actual collection and debug-off local asset serving.
+- [ ] **T02 staging** Publish the collected directory and verify the hero, CSS, JS and admin assets at the deployment URL.
 - [ ] **T03** Confirm allowed hosts, secret provisioning and proxy ownership. Verify TLS redirects without loops, secure cookies and the HSTS rollout decision. Run deploy checks in staging and document any equivalent edge controls.
-- [ ] **T01** Reject unsafe production mail settings. Test missing recipient, console backend and zero deliveries. Confirm a controlled staging message reaches an approved test inbox and personal data stays out of logs.
+- [x] **T01** Reject invalid enquiry mail configuration at deployment check and submission. Test missing recipient, console backend, zero deliveries and successful local SMTP handoff.
+- [ ] **T01 staging** Confirm a controlled message reaches an approved inbox and personal data stays out of logs.
+
+### Review gate | 12 December 2026
+
+Stop for review here. No other findings were implemented. The original audit remains a baseline.
+
+| Finding | Local verification |
+|---|---|
+| T07 | A disposable CPython 3.14.4 environment passed six baseline tests. PyPI release metadata reported seven advisories for Django 6.1.3 fixed in 6.1.4. A second clean Linux environment installed the final requirements. pip check, Django checks, migrations and all nine tests passed. The PyPI release records for Django 6.1.4, asgiref 3.13.0, sqlparse 0.6.1 and tzdata 2026.1 listed no advisories at review time. Windows installation was not tested. |
+| T02 | Dry-run and real collection each reported 135 files in an isolated copy. With debug off, a temporary local static server returned HTTP 200 with matching contents for all four paths listed in the README. No hosting configuration was deployed. |
+| T01 | Missing host, sender and recipient produced core.E002, E005 and E006. Valid loopback settings cleared the mail errors. A local SMTP receiver accepted one synthetic enquiry with the expected recipient and contents. Regression tests cover non-delivery backends, incomplete settings, zero delivery, transport failure and success. No outside email was sent. |
+
+Deployment checks still report security.W004, W008, W012 and W016 with debug off. These remain under T03. Local results do not certify staging or production.
 
 **Exit condition.** A clean environment can start, serve assets and deliver a test enquiry securely. Do not certify production from local tests alone.
 
