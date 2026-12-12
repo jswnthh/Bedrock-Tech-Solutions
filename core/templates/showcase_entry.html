@@ -1,7 +1,7 @@
 <li{% if project_stack %} class="project-stack-item"{% endif %}>
   <article class="showcase-entry glass">
-    {% if entry.image_url %}
-      <img src="{{ entry.image_url }}" alt="{{ entry.image_alt }}" loading="lazy" width="640" height="400">
+    {% if entry.image_src %}
+      <img src="{{ entry.image_src }}" alt="{{ entry.image_alt }}" loading="lazy" width="640" height="400">
     {% endif %}
     <div class="showcase-entry-copy">
       <p class="section-label">

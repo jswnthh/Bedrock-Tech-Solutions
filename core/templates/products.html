@@ -17,8 +17,8 @@
       <details class="glass"{% if forloop.first %} open{% endif %}>
         <summary>{{ product.title }}</summary>
         <div class="product-detail">
-          {% if product.image_url %}
-            <img src="{{ product.image_url }}" alt="{{ product.image_alt }}" loading="lazy">
+          {% if product.image_src %}
+            <img src="{{ product.image_src }}" alt="{{ product.image_alt }}" loading="lazy">
           {% endif %}
           <p class="section-label">{{ product.category }}</p>
           <p>{{ product.description|linebreaksbr }}</p>

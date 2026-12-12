@@ -73,9 +73,9 @@
       </div>
       <div class="service-wheel-index" role="group" aria-label="Choose a service" hidden></div>
       <div class="service-wheel-controls" hidden>
-        <button type="button" data-step="-1" aria-label="Previous service">Previous</button>
+        <button type="button" data-step="-1" aria-label="Previous service">↑</button>
         <span class="service-wheel-count" aria-hidden="true"></span>
-        <button type="button" data-step="1" aria-label="Next service">Next</button>
+        <button type="button" data-step="1" aria-label="Next service">↓</button>
       </div>
     </div>
   </section>
@@ -98,6 +98,10 @@
       </div>
     {% endif %}
   </section>
+
+  {% if testimonials or testimonial_preview %}
+    {% include "testimonials.html" %}
+  {% endif %}
 
   <div class="wrap enquiry-layout section">
     <section class="company" id="company" aria-labelledby="company-title">
@@ -147,4 +151,10 @@
     </section>
   </div>
 </main>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if testimonials or testimonial_preview %}
+    <script src="{% static 'js/testimonials.js' %}?v=2" defer></script>
+  {% endif %}
 {% endblock %}

@@ -31,6 +31,12 @@ python manage.py runserver 127.0.0.1:8000
 
 Visit http://127.0.0.1:8000/. Use runserver only for development.
 
+## Product and project images
+
+In Django admin, choose an image file and enter descriptive alt text on a Product or Project. Pillow validates image uploads. Existing remote links remain a fallback when no upload is set. Clearing an upload restores the previous link if one exists.
+
+Development uses `media/showcase/` and serves uploads under `/media/` when debug is enabled. In production, provide persistent writable storage for `MEDIA_ROOT`, back it up and serve `/media/` as non-executable public files separately from static assets. Uploaded files are public even if the entry is a draft. Only upload material intended for publication. Clearing or replacing an upload leaves the old file in storage.
+
 ## Release preparation
 
 Use a stable secret supplied by the deployment environment, DJANGO_DEBUG=False and a comma-separated DJANGO_ALLOWED_HOSTS list of approved hostnames. Never put secrets in source files, example settings, build output or public static directories. Use a production WSGI or ASGI server compatible with the target environment. The application entry points are `bedrock.wsgi:application` and `bedrock.asgi:application`. Choose and provision the server separately. Review migrations and back up existing data before applying migrations.

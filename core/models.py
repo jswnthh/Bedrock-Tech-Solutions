@@ -4,12 +4,18 @@ class ShowcaseEntry(models.Model):
     title = models.CharField(max_length=160)
     category = models.CharField(max_length=100)
     description = models.TextField()
+    image = models.ImageField(upload_to='showcase/%Y/%m/', blank=True)
+    # Preserve existing remote images until an upload replaces them.
     image_url = models.URLField(blank=True, max_length=500)
     image_alt = models.CharField(blank=True, max_length=200)
     is_published = models.BooleanField(default=False)
 
     class Meta:
         abstract = True
+
+    @property
+    def image_src(self):
+        return self.image.url if self.image else self.image_url
 
     def __str__(self):
         return self.title
@@ -25,3 +31,16 @@ class Project(ShowcaseEntry):
 
     class Meta:
         ordering = ('-completed_on', 'title', 'pk')
+
+
+class Testimonial(models.Model):
+    attribution = models.CharField(max_length=160)
+    quote = models.TextField()
+    image = models.ImageField(upload_to='testimonials/%Y/%m/', blank=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ('-pk',)
+
+    def __str__(self):
+        return self.attribution

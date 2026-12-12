@@ -72,3 +72,15 @@ The desktop composition follows the illustrated concept. The service orbit retai
 - [x] Keep the glass fixed and rotate the 12 existing titles through it with a 360ms transition. Pair Previous and Next with the count and reserve space for descriptions.
 - Compared the 1672 × 941 concept and Chrome render. Removed the orbit outline and separate description panel, widened the selector, corrected the stacking order so glass no longer blurs the text, and retained the warm lighting and editorial type. Long outer titles can wrap for readability. The existing header and hero copy remain unchanged.
 - Checked all 12 selections at 320, 390, 768, 769, 1024, 1440, 1672 and 1853px. Tested direct selection, rapid reversal, keyboard wraparound, horizontal touch swipe, vertical wheel scrolling, hash selection and reduced preferences. Ten Django tests passed.
+
+### Minimal service wheel
+
+- [x] Replace the perspective dial with equal-sized, evenly spaced titles, vertical translation, a fixed translucent selection band and compact arrow controls.
+- Chrome measured a 30% smaller selector area at 1440px (778 × 717 to 715 × 544) and 29% at 390px. All 12 titles stayed centred when selected across eight widths. Keyboard wraparound, touch swipe, directional controls, normal scrolling and reduced preferences passed.
+- [x] Restore vertical wheel input over the fully visible selector. Fade desktop labels to 76% and 58% away from the centre, with 66% on phone neighbours. Chrome verified wraparound, small accumulated deltas and ordinary page scrolling outside the selector.
+
+### Testimonials
+
+- [x] Place approved client feedback between Projects and About. Adapt the supplied React Bits InfiniteSpiral to native JavaScript. Show a labeled project-image preview only in debug mode when no testimonial is published.
+- [x] Check desktop and phone layouts, single and multiple entries, reduced motion and wraparound. All 15 Django tests passed.
+- [ ] Publish approved quotes, attribution and optional images through Django admin. The public section remains hidden until publication.

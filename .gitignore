@@ -11,3 +11,6 @@ venv/
 
 # Django collectstatic output
 /staticfiles/
+
+# Uploaded showcase images
+/media/

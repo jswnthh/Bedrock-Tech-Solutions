@@ -1,16 +1,63 @@
 from datetime import timedelta
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from PIL import Image
+
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from .checks import check_enquiry_mail
-from .models import Product, Project
+from .models import Product, Project, Testimonial
+
+
+class ShowcaseImageTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username='editor'))
+
+    def test_admin_uploads_render_on_public_pages(self):
+        buffer = BytesIO()
+        Image.new('RGB', (4, 4)).save(buffer, format='PNG')
+        with TemporaryDirectory() as root, self.settings(MEDIA_ROOT=root):
+            for model, routes in [(Product, ['products']), (Project, ['projects', 'home'])]:
+                url = reverse(f'admin:core_{model._meta.model_name}_add')
+                form = self.client.get(url)
+                self.assertContains(form, 'type="file"')
+                self.assertNotContains(form, 'name="image_url"')
+                data = {
+                    'title': 'Upload test', 'description': 'Test description',
+                    'category': 'Test', 'is_published': 'on',
+                    'image': SimpleUploadedFile('test.png', buffer.getvalue(), 'image/png'),
+                    'image_alt': 'Test image',
+                }
+                if model is Project:
+                    data['completed_on'] = timezone.localdate().isoformat()
+                self.assertEqual(self.client.post(url, data).status_code, 302)
+                entry = model.objects.get()
+                self.assertTrue(entry.image.storage.exists(entry.image.name))
+                for route in routes:
+                    self.assertContains(self.client.get(reverse(route)),
+                                        f'src="{entry.image.url}" alt="Test image"')
+
+    def test_invalid_upload_is_rejected(self):
+        response = self.client.post(reverse('admin:core_product_add'), {
+            'image': SimpleUploadedFile('test.png', b'invalid', 'image/png'),
+        })
+        self.assertIn('image', response.context['adminform'].form.errors)
+        self.assertFalse(Product.objects.exists())
+
+    def test_existing_link_is_used_until_upload(self):
+        product = Product(image_url='https://example.org/original.jpg')
+        self.assertEqual(product.image_src, product.image_url)
+        product.image = 'showcase/updated.jpg'
+        self.assertEqual(product.image_src, product.image.url)
 
 
 class ShowcaseTests(TestCase):
@@ -174,3 +221,22 @@ class StaticCollectionTests(TestCase):
                           'admin/css/base.css'):
                 with self.subTest(asset=asset):
                     self.assertGreater((Path(root) / asset).stat().st_size, 0)
+
+
+class TestimonialTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_only_published_feedback_is_public(self):
+        Testimonial.objects.create(attribution='Draft', quote='Unpublished test content')
+        self.assertNotContains(self.client.get('/'), 'id="testimonials"')
+        Testimonial.objects.create(attribution='Test author', quote='Test feedback', is_published=True)
+        response = self.client.get('/')
+        self.assertContains(response, 'Test feedback')
+        self.assertContains(response, 'Test author')
+        self.assertNotContains(response, 'Unpublished test content')
+        self.assertNotContains(response, 'Design preview')
+
+    @override_settings(DEBUG=True)
+    def test_empty_preview_contains_no_quotes(self):
+        response = self.client.get('/')
+        self.assertContains(response, 'Design preview')
+        self.assertNotContains(response, '<blockquote>')

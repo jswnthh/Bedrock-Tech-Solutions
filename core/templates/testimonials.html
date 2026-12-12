@@ -1,0 +1,34 @@
+<section class="section testimonials" id="testimonials" aria-labelledby="testimonials-title">
+  <div class="wrap testimonial-layout">
+    <div>
+      <h2 id="testimonials-title">Client <em>testimonials</em></h2>
+      {% if testimonial_preview %}
+        <p class="section-intro">Design preview using project images. Publish client feedback in Django admin to replace this preview.</p>
+      {% endif %}
+      <div class="testimonial-quotes">
+        {% for item in testimonials %}
+          <figure>
+            <blockquote>{{ item.quote|linebreaksbr }}</blockquote>
+            <figcaption>{{ item.attribution }}</figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+      <div class="testimonial-controls" hidden>
+        <button type="button" data-step="-1" aria-label="Previous testimonial">←</button>
+        <button type="button" data-step="1" aria-label="Next testimonial">→</button>
+        <button type="button" class="spiral-toggle">Pause</button>
+      </div>
+    </div>
+    <div class="testimonial-spiral" aria-hidden="true">
+      {% for item in testimonials %}
+        <div>{% if item.image %}<img src="{{ item.image.url }}" loading="lazy" alt="">{% else %}{{ item.attribution|first }}{% endif %}</div>
+      {% empty %}
+        {% for project in projects %}
+          <div>{% if project.image_src %}<img src="{{ project.image_src }}" loading="lazy" alt="">{% else %}{{ forloop.counter }}{% endif %}</div>
+        {% empty %}
+          {% for number in "1234567" %}<div>{{ number }}</div>{% endfor %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

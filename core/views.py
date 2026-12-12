@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .checks import check_enquiry_mail
-from .models import Product, Project
+from .models import Product, Project, Testimonial
 
 
 logger = logging.getLogger(__name__)
@@ -73,7 +73,13 @@ def projects(request):
 
 
 def home(request):
-    context = {'services': SERVICES, 'projects': published_projects()[:3]}
+    testimonials = list(Testimonial.objects.filter(is_published=True))
+    context = {
+        'services': SERVICES,
+        'projects': published_projects()[:3],
+        'testimonials': testimonials,
+        'testimonial_preview': settings.DEBUG and not testimonials,
+    }
 
     if request.method == 'POST':
         enquiry = {
