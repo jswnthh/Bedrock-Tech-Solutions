@@ -62,6 +62,24 @@ class ShowcaseTests(TestCase):
         self.assertNotContains(response, 'Draft storage upgrade')
         self.assertNotContains(response, 'Scheduled Wi-Fi installation')
 
+    @override_settings(DEBUG=True)
+    def test_sample_projects_in_development(self):
+        for title, published, days in [
+            ('Sample: Office network', True, 0),
+            ('Sample: Draft', False, 0),
+            ('Sample: Scheduled', True, 1),
+        ]:
+            Project.objects.create(
+                title=title, is_published=published,
+                completed_on=timezone.localdate() + timedelta(days=days),
+            )
+        for route in ('home', 'projects'):
+            response = self.client.get(reverse(route))
+            self.assertContains(response, 'Sample: Office network')
+            self.assertNotContains(response, 'Sample: Draft')
+            self.assertNotContains(response, 'Sample: Scheduled')
+
+    @override_settings(DEBUG=False)
     def test_public_content_and_about_links(self):
         Project.objects.create(
             title='Sample: Office network upgrade', completed_on=timezone.localdate(),

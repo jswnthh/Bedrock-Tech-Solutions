@@ -16,6 +16,7 @@
   --mono: 'IBM Plex Mono', monospace;
   --gutter: clamp(1rem, 5vw, 5rem);
   --header-height: 4.75rem;
+  --header-offset: calc(var(--header-height) + 1px); /* Include the bottom border. */
   --space: clamp(1rem, 2.5vw, 2rem);
   --rhythm: clamp(4rem, 7vw, 8rem);
   --sunlight: rgb(246 189 67 / 55%);
@@ -218,11 +219,18 @@ button {
   border-block: 1px solid currentColor;
 }
 
+.hero,
+.section,
+.showcase {
+  min-height: calc(100vh - var(--header-offset));
+  min-height: calc(100dvh - var(--header-offset));
+  align-content: center;
+}
+
 .hero {
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(32rem, 40vw, 52rem);
   padding-block: clamp(2rem, 4vw, 4rem);
   background: var(--sky);
   isolation: isolate;
@@ -468,25 +476,54 @@ em {
   }
 }
 
+.work.section {
+  padding-block: clamp(2rem, 6vh, 5rem);
+  background: radial-gradient(ellipse at 72% 50%, rgb(246 189 67 / 32%), transparent 56%);
+}
+
 .service-wheel.is-enhanced {
+  max-width: 90rem;
+  width: calc(100% - 2 * var(--gutter));
   grid-template-areas: "heading index" "detail index" "controls index";
+  grid-template-columns: minmax(0, 36fr) minmax(0, 60fr);
+  grid-template-rows: 1.55fr auto 1fr;
+  gap: 1.5rem 4%;
   align-items: center;
 }
 
-.service-wheel.is-enhanced .service-wheel-heading {
+.is-enhanced .service-wheel-heading {
   grid-area: heading;
+  align-self: end;
 }
 
+.service-wheel.is-enhanced h2 {
+  font-size: clamp(2.25rem, 5.35vw, 5.25rem);
+  line-height: 1.1;
+}
+
+/* Stacking the descriptions reserves room for the longest one. */
 .service-wheel.is-enhanced .service-list {
   grid-area: detail;
+  display: grid;
   border: 0;
-  padding: var(--space);
-  font-size: 1.125rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.4;
 }
 
 .service-wheel.is-enhanced article {
+  grid-area: 1 / 1;
   padding: 0;
   border: 0;
+}
+
+.service-wheel.is-enhanced article[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.service-wheel.is-enhanced .service-list p {
+  color: var(--ink);
+  margin: 0;
+  text-wrap: pretty;
 }
 
 .service-wheel.is-enhanced .service-list h3 {
@@ -498,102 +535,129 @@ em {
   white-space: nowrap;
 }
 
-.service-wheel.is-enhanced .service-list p {
-  margin-top: 0;
-}
-
 .service-wheel-controls {
   grid-area: controls;
+  align-self: start;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 1rem;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
 }
 
 .service-wheel-count {
   color: var(--ochre);
-  font: 500 .875rem var(--mono);
+  font: 500 .85em var(--mono);
+  min-width: 7ch;
+  text-align: center;
 }
 
-.service-wheel-arrows {
-  display: flex;
-  gap: .5rem;
-}
-
-.service-wheel-arrows button {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--ochre);
-  border-radius: 50%;
+.service-wheel-controls button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--ink);
-  background: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: .28em;
 }
 
-.service-wheel-arrows button:last-child {
-  background: var(--gold);
-}
+.service-wheel-controls button:hover { color: var(--ochre); }
 
-.service-wheel-arrows button:hover {
-  background: var(--gold-hover);
-}
-
-.service-wheel-arrows button:active {
-  background: var(--parchment);
-}
-
+/* The middle track holds every label and a stationary lens. */
 .service-wheel-index {
   grid-area: index;
   display: grid;
-  grid-template-rows: repeat(5, minmax(4.5rem, auto));
-  align-content: center;
-  gap: .5rem;
-  padding: 1.5rem clamp(1rem, 3vw, 3rem);
+  grid-template-rows: 1.4fr 1fr 1.4fr;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  overflow: clip;
+  overflow-clip-margin: 2rem;
+}
+
+.service-wheel-index::before,
+.service-wheel-index button {
+  z-index: 1;
+  grid-area: 2 / 1;
+  border-radius: 12% / 26%;
+}
+
+.service-wheel-index::before {
+  content: "";
+  background: var(--milk);
+  box-shadow: inset 0 2px var(--rim), inset 0 -2px var(--rim),
+    inset 0 0 22px var(--milk), 0 20px 42px -18px rgb(171 92 8 / 38%);
+  pointer-events: none;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .service-wheel-index::before {
+    background: radial-gradient(ellipse 24% 6% at 20% 0%, var(--field), transparent),
+      radial-gradient(ellipse 28% 6% at 84% 100%, var(--field), transparent),
+      linear-gradient(165deg, var(--veil), transparent 52%, var(--veil));
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
 }
 
 .service-wheel-index button {
-  min-width: 0;
-  padding: .5rem .75rem;
-  border: 1px solid transparent;
+  z-index: 1;
+  min-height: 3.45em;
+  padding: .35em 5%;
+  border: none;
   background: transparent;
-  color: var(--muted);
-  text-align: center;
-  font: 400 clamp(1.0625rem, 2vw, 1.875rem)/1.15 var(--display);
-  overflow-wrap: anywhere;
-  border-radius: 1rem;
-  transition: background-color 200ms, box-shadow 200ms, color 200ms;
-}
-
-.service-wheel-index button:hover {
-  background: var(--paper);
-}
-
-.service-wheel-index button[aria-pressed="true"] {
-  background: var(--milk);
-  box-shadow: var(--lift);
-  border-color: var(--rim);
   color: var(--ink);
+  font: 400 clamp(1.55rem, 3.8vw, 3.75rem)/1.08 var(--display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transform: translateY(var(--y, 0%)) perspective(50rem) rotateX(var(--tilt, 0deg)) scale(var(--scale, 1));
+}
+
+.service-wheel-index :is([data-slot="-1"], [data-slot="1"]) {
+  --scale: .77;
+  opacity: .83;
+}
+
+.service-wheel-index :is([data-slot="-2"], [data-slot="2"]) {
+  --scale: .65;
+  opacity: .68;
+}
+
+.service-wheel-index [data-slot="-3"] { --y: -192%; --tilt: 64deg; --scale: .45; }
+.service-wheel-index [data-slot="-2"] { --y: -144%; --tilt: 38deg; }
+.service-wheel-index [data-slot="-1"] { --y: -86%; --tilt: 20deg; }
+.service-wheel-index [data-slot="1"] { --y: 86%; --tilt: -20deg; }
+.service-wheel-index [data-slot="2"] { --y: 144%; --tilt: -38deg; }
+.service-wheel-index [data-slot="3"] { --y: 192%; --tilt: -64deg; --scale: .45; }
+
+.service-wheel-index button[inert] { opacity: 0; }
+.service-wheel-index [data-slot="0"] { transform: none; }
+.service-wheel-index button:hover { opacity: 1; }
+.service-wheel-index button:focus-visible { outline-offset: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .service-wheel-index button {
+    transition: transform 360ms cubic-bezier(.22,.65,.25,1), opacity 360ms ease;
+  }
+
+  .service-wheel-controls button:active { transform: scale(.96); }
 }
 
 @media (max-width: 48rem) {
   .service-wheel.is-enhanced {
     grid-template-areas: "heading" "index" "detail" "controls";
-  }
-
-  .service-wheel-index {
-    grid-template-rows: repeat(3, minmax(4rem, auto));
-    padding: 0;
-  }
-
-  .service-wheel.is-enhanced {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     row-gap: 1rem;
+    text-align: center;
   }
 
-  .service-wheel.is-enhanced .service-list {
-    min-height: auto;
-    padding: 1rem;
-  }
+  .service-wheel.is-enhanced h2 { font-size: clamp(2.5rem, 11vw, 3.5rem); }
+  .service-wheel-index { grid-template-rows: .82fr 1fr .82fr; }
+  .service-wheel-index button { font-size: clamp(1.375rem, 6.9vw, 2.5rem); }
+  .service-wheel-controls, .service-wheel.is-enhanced .service-list { justify-self: center; }
 }
 
 .project-stack-list {
@@ -674,7 +738,7 @@ em {
 
 html {
   background: var(--paper);
-  scroll-padding-top: calc(var(--header-height) + 1rem);
+  scroll-padding-top: var(--header-offset);
 }
 
 body {
@@ -735,8 +799,7 @@ body::after {
 }
 
 /* The hero catches the strongest reflection. Reading surfaces diffuse it. */
-.glass,
-.service-wheel.is-enhanced .service-list {
+.glass {
   position: relative;
   background: var(--field);
   border-radius: var(--radius-glass);
@@ -794,8 +857,7 @@ body::after {
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass,
   .site-header,
-  .site-footer,
-  .service-wheel.is-enhanced .service-list {
+  .site-footer {
     background-color: var(--surface, var(--milk));
     background-image: var(--reflection);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -807,44 +869,6 @@ body::after {
     backdrop-filter: blur(14px);
     background-image: var(--glass-surface);
   }
-}
-
-@media (min-width: 48.01rem) {
-  .service-wheel.is-enhanced {
-    grid-template-columns: 2fr 3fr;
-    grid-template-rows: 1fr auto 1fr;
-    column-gap: 5%;
-  }
-
-  .service-wheel-heading { align-self: end; }
-  .service-wheel-controls { align-self: start; }
-
-  .service-wheel-index {
-    position: relative;
-  }
-
-  .service-wheel-index::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: 1px solid var(--rule);
-    border-radius: 50%;
-    mask-image: linear-gradient(transparent, black 34%, transparent 44% 56%, black 66%, transparent);
-  }
-}
-
-.service-wheel-controls {
-  border-color: var(--hairline);
-}
-
-.service-wheel-arrows button {
-  box-shadow: var(--lift);
-  transition: transform 200ms var(--ease), background-color 200ms;
-}
-
-.service-wheel-arrows button:last-child {
-  background-image: var(--gleam);
 }
 
 .enquiry-layout,
@@ -883,7 +907,6 @@ body::after {
 
 .showcase {
   padding-block: var(--rhythm);
-  min-height: calc(100svh - var(--header-height) - 6rem);
 }
 
 .showcase-heading h1 {
@@ -1017,6 +1040,10 @@ body::after {
 }
 
 @media (min-width: 48.01rem) {
+  .enquiry-layout > section {
+    scroll-margin-top: var(--rhythm);
+  }
+
   .showcase-entry:has(img) { grid-template-columns: 55% 1fr; }
   .showcase-grid li:nth-child(even) img { order: 1; }
   .showcase-grid li:nth-child(even) .showcase-entry:has(img) { grid-template-columns: 1fr 55%; }
@@ -1049,10 +1076,10 @@ body::after {
   .company em, .products em { display: inline; }
   .hardware { width: 100%; margin: 1rem auto -2rem; max-width: 26rem; }
   .horizon {
+    padding-bottom: max(8rem, 35vw);
     background-image: linear-gradient(var(--sky), transparent 24%), url('../images/valley.webp');
     background-size: 100% 72.5vw, 145% auto;
   }
-  .projects.horizon { align-content: start; }
   .footer-inner { flex-direction: column; align-items: start; }
 }
 
@@ -1078,16 +1105,13 @@ body::after {
     transition: transform 500ms var(--ease);
   }
   .product-index details[open] .product-detail { animation: hero-enter 280ms var(--ease); }
-  .service-wheel-arrows button:hover { transform: translateX(-3px); }
-  .service-wheel-arrows button:last-child:hover { transform: translateX(3px); }
-  .service-wheel-arrows button:active { transform: scale(.96); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .service-wheel-index::before,
   .glass,
   .site-header,
-  .site-footer,
-  .service-wheel.is-enhanced .service-list {
+  .site-footer {
     background: var(--field);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

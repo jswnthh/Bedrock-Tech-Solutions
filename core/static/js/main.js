@@ -70,7 +70,7 @@ if (serviceWheel) {
   const count = controls.querySelector('.service-wheel-count');
   const compact = window.matchMedia('(max-width: 48rem)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const wheelAnimations = new Map();
+  const total = services.length;
   let active = 0;
 
   const choices = services.map((service, position) => {
@@ -83,69 +83,61 @@ if (serviceWheel) {
     return button;
   });
 
-  function animateIn(element, offset, opacity) {
-    const animation = element.animate(
-      [
-        { transform: `translateY(${offset}px)`, opacity },
-        { transform: 'translateY(0)', opacity: 1 },
-      ],
-      { duration: 320, easing: 'cubic-bezier(0.2, 0.65, 0.3, 1)' },
-    );
-    wheelAnimations.set(element, animation);
-    animation.onfinish = () => {
-      if (wheelAnimations.get(element) === animation) wheelAnimations.delete(element);
-    };
-  }
-
-  function selectService(position, animate = true) {
-    const next = (position + services.length) % services.length;
-    const shouldAnimate = animate && next !== active && !index.hidden && !reducedMotion.matches;
-    const previousRows = new Map();
-    if (shouldAnimate) {
-      choices.filter(choice => !choice.hidden).forEach(choice => {
-        previousRows.set(choice, choice.getBoundingClientRect().top);
-      });
-    }
-    if (next !== active) {
-      wheelAnimations.forEach(animation => animation.cancel());
-      wheelAnimations.clear();
-    }
-
-    const forwardSteps = (next - active + services.length) % services.length;
-    const direction = forwardSteps <= services.length / 2 ? 1 : -1;
-    const visibleRadius = compact.matches ? 1 : 2;
+  function selectService(position) {
+    const next = (position + total) % total;
+    const delta = (next - active + total) % total;
+    const radius = compact.matches ? 1 : 2;
     active = next;
-    services.forEach((service, i) => {
-      service.hidden = i !== active;
-      const choice = choices[i];
-      const slot = (i - active + services.length + visibleRadius) % services.length;
-      choice.hidden = slot > visibleRadius * 2;
-      choice.tabIndex = i === active ? 0 : -1;
-      choice.setAttribute('aria-pressed', String(i === active));
-      choice.style.order = slot;
-    });
-    count.textContent = `${active + 1} / ${services.length}`;
 
-    if (shouldAnimate) {
-      const visibleChoices = choices.filter(choice => !choice.hidden);
-      const rowPositions = visibleChoices.map(choice => choice.getBoundingClientRect().top);
-      visibleChoices.forEach((choice, i) => {
-        const previousTop = previousRows.get(choice);
-        const entering = previousTop === undefined;
-        const offset = entering ? direction * 20 : previousTop - rowPositions[i];
-        animateIn(choice, offset, entering ? 0 : 1);
-      });
-      animateIn(count, direction * 6, 0.4);
-      animateIn(services[active].querySelector('p'), direction * 8, 0.4);
+    choices.forEach((choice, i) => {
+      // Use the shortest signed distance so the last and first titles are neighbours.
+      const distance = (i - active + total) % total;
+      const slot = distance > total / 2 ? distance - total : distance;
+      choice.dataset.slot = Math.max(-3, Math.min(3, slot));
+      choice.inert = Math.abs(slot) > radius;
+      choice.tabIndex = slot === 0 ? 0 : -1;
+      choice.setAttribute('aria-pressed', String(slot === 0));
+      services[i].setAttribute('aria-hidden', String(slot !== 0));
+    });
+    count.textContent = `${active + 1} / ${total}`;
+
+    if (delta && !index.hidden && !reducedMotion.matches) {
+      const direction = delta <= total / 2 ? 1 : -1;
+      services[active].querySelector('p').animate([
+        { opacity: 0, transform: `translateY(${direction * 12}px)` },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: 360, easing: 'cubic-bezier(.22,.65,.25,1)' });
     }
   }
+
+  // Horizontal swipes leave vertical scrolling and pinch zoom to the browser.
+  let start;
+  let swiped = false;
+  index.addEventListener('pointerdown', event => {
+    swiped = false;
+    if (event.pointerType === 'touch' && event.isPrimary) start = event;
+  });
+  index.addEventListener('pointercancel', () => { start = null; });
+  index.addEventListener('pointerup', event => {
+    if (event.pointerId !== start?.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped = true;
+    selectService(active + (dx < 0 ? 1 : -1));
+  });
+  index.addEventListener('click', event => {
+    // A swipe can generate a click on its starting row. Keep keyboard clicks.
+    if (swiped && event.detail) event.stopPropagation();
+  }, true);
 
   function selectFromHash() {
     const position = services.findIndex(service => '#' + service.id === location.hash);
     if (position === -1) return;
     const focusWasInIndex = index.contains(document.activeElement);
     selectService(position);
-    if (focusWasInIndex) choices[active].focus();
+    if (focusWasInIndex) choices[active].focus({ preventScroll: true });
   }
 
   controls.querySelectorAll('[data-step]').forEach(button => {
@@ -157,10 +149,10 @@ if (serviceWheel) {
     if (!step) return;
     event.preventDefault();
     selectService(active + step);
-    choices[active].focus();
+    choices[active].focus({ preventScroll: true });
   });
 
-  compact.addEventListener('change', () => selectService(active, false));
+  compact.addEventListener('change', () => selectService(active));
 
   details.setAttribute('aria-live', 'polite');
   details.setAttribute('aria-atomic', 'true');

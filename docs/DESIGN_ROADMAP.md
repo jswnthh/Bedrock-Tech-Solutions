@@ -61,3 +61,14 @@ The desktop composition follows the illustrated concept. The service orbit retai
 - Verified skip navigation, mobile menu dismissal, required-field focus, keyboard product expansion, wheel scrolling, arrow selection, hash links, five-to-three row resizing and reduced preferences. No external mail was sent.
 - Inspected empty project states and rendered temporary three-entry fixtures outside the database. The stack cleared the sticky header at 1440 × 850 and switched to ordinary flow at 320 × 490.
 - All nine Django tests passed. JavaScript syntax and Git whitespace checks passed. Physical devices, other browser engines and a full accessibility audit remain unverified.
+
+### Viewport follow-up
+
+- [x] Size the hero, Services, Projects, shared About and Contact section, and standalone showcase pages to at least the visible viewport below the sticky header. Allow taller content to scroll naturally.
+- Chrome verified minimum height and horizontal fit at 1853 × 961, 1440 × 850, 768 × 1024, 390 × 844 and 320 × 568. Desktop section links aligned below the header. All nine Django tests passed.
+
+### Services dial refinement
+
+- [x] Keep the glass fixed and rotate the 12 existing titles through it with a 360ms transition. Pair Previous and Next with the count and reserve space for descriptions.
+- Compared the 1672 × 941 concept and Chrome render. Removed the orbit outline and separate description panel, widened the selector, corrected the stacking order so glass no longer blurs the text, and retained the warm lighting and editorial type. Long outer titles can wrap for readability. The existing header and hero copy remain unchanged.
+- Checked all 12 selections at 320, 390, 768, 769, 1024, 1440, 1672 and 1853px. Tested direct selection, rapid reversal, keyboard wraparound, horizontal touch swipe, vertical wheel scrolling, hash selection and reduced preferences. Ten Django tests passed.

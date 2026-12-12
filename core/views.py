@@ -58,9 +58,12 @@ def products(request):
 
 
 def published_projects():
-    return Project.objects.filter(
+    entries = Project.objects.filter(
         is_published=True, completed_on__lte=timezone.localdate(),
-    ).exclude(title__istartswith='Sample:')
+    )
+    if settings.DEBUG:
+        return entries
+    return entries.exclude(title__istartswith='Sample:')
 
 
 def projects(request):
