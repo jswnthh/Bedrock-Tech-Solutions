@@ -85,7 +85,7 @@ if (originals.length > 1) {
     } else if (auto) {
       // Give longer quotes enough reading time before advancing.
       const words = quotes[wrap(Math.round(target), quotes.length)].textContent.trim().split(/\s+/).length || 0;
-      timer = setTimeout(() => move(target + 1), Math.max(3000, words * 350));
+      timer = setTimeout(() => move(target + 1), Math.max(1000, words * 350));
     }
   }
 
