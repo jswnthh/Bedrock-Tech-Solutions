@@ -24,23 +24,27 @@ Each group is a separate suggested commit. Keep the existing Django routes, pale
 - [x] Show pending feedback and block repeated submissions.
 - [x] Check menu, keyboard navigation, reduced motion and reduced transparency.
 
-## Review gate
+## Design-first MVP | 12 December 2026
 
-- [ ] Review P0 and P1 before starting either later phase.
+The design-first request reopened P2 and P3. Technical remediation remains paused. The earlier verification record describes the pre-P2 appearance.
 
-## P2 | Visual consistency, deferred
+## P2 | Visual consistency
 
-- [ ] Differentiate glass elevations and reduce grain behind dense text.
-- [ ] Align panel padding and section spacing with the shared scale.
-- [ ] Consolidate remaining hardcoded colours and effects.
-- [ ] Reassess project stack and catalogue differences using verified content.
-- [ ] Add verified business contact details to the footer.
+- [x] Give the hero a bright reflective rim and deeper shadow. Use quieter reading surfaces and recessed inputs. Keep grain off the text layer.
+- [x] Share responsive spacing, display type sizes, warm light, edge and shadow values across pages.
+- [x] Present hardware categories as keyboard-operable disclosures alongside an engraved equipment illustration.
+- [x] Give unpublished project lists a valley backdrop and a next action. Alternate image placement on the populated Projects page. Keep the home stack below the measured header and disable pinning when entries cannot fit.
+- [ ] Add footer contact details once verified business information is available.
 
-## P3 | Optional exploration, deferred
+## P3 | Art direction and motion
 
-- [ ] Compare hero framing and asymmetry at desktop and mobile widths.
-- [ ] Evaluate subtle lighting, reflections and motion against a static baseline.
-- [ ] Review authentic project photography and crops.
+- [x] Frame the mesa opposite the headline on wide screens and below it on small screens. Pair About and the enquiry form on desktop.
+- [x] Compare static and animated states. Limit highlights to brief button sweeps, small arrow movement and disclosure transitions. Preserve reduced motion and transparency options.
+- [ ] Review real project photography when available. Current layouts contain images at their original ratio. The generated mesa, valley and equipment artwork is decorative.
+
+### Design review notes
+
+The desktop composition follows the illustrated concept. The service orbit retains the existing service names, description and controls beside the count so longer labels have room. Product rows use text and chevrons with one shared illustration. Form labels remain visible above the fields. The About section uses a faded landscape to keep the quote form prominent.
 
 ## Verification record | 12 December 2026
 
@@ -50,3 +54,10 @@ Each group is a separate suggested commit. Keep the existing Django routes, pale
 - The hero copy, desert artwork, gold actions, header and desktop layout matched the baseline. At 1440px the H2 fell from 83.52px to 64px. At 390px hero and H2 measured 52.65px and 37.05px. At 320px the hero uses 44px to keep both lines inside the glass. The homepage showed no horizontal overflow at 320, 390, 768, 1024 and 1440px.
 - The quote form used a solid Muted border and visible keyboard outline. Empty submission focused Name, Tab reached Email, a valid submit showed pending state and blocked repeat submission. Simulated delivery failure retained input and retry succeeded with in-memory mail.
 - Remaining checks include real devices, other browser engines, production mail configuration and a complete contrast and accessibility audit. No external email was sent.
+
+## P2 and P3 verification | 12 December 2026
+
+- Headless Chrome checked Home, Products and Projects at 320, 390, 768, 769, 820, 1024, 1440 and 1920 CSS pixels. All 24 combinations fit horizontally. The hero headline stayed on two lines. Inspection caught and corrected an initial header gap, repeating valley artwork and an isolated word at the tablet breakpoint.
+- Verified skip navigation, mobile menu dismissal, required-field focus, keyboard product expansion, wheel scrolling, arrow selection, hash links, five-to-three row resizing and reduced preferences. No external mail was sent.
+- Inspected empty project states and rendered temporary three-entry fixtures outside the database. The stack cleared the sticky header at 1440 × 850 and switched to ordinary flow at 320 × 490.
+- All nine Django tests passed. JavaScript syntax and Git whitespace checks passed. Physical devices, other browser engines and a full accessibility audit remain unverified.

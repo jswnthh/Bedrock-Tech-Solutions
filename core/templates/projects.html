@@ -1,8 +1,9 @@
 {% extends "showcase.html" %}
 
+{% block layout %}projects{% if not projects %} horizon{% endif %}{% endblock %}
 {% block title %}Projects | Bedrock Tech Solutions{% endblock %}
 {% block section_label %}Projects{% endblock %}
-{% block heading %}Completed projects{% endblock %}
+{% block heading %}Completed <em>projects</em>{% endblock %}
 {% block intro %}Browse past IT infrastructure installations and upgrades.{% endblock %}
 
 {% block entries %}

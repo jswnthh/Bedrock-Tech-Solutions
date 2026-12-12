@@ -1,14 +1,30 @@
 {% extends "showcase.html" %}
 
+{% load static %}
+{% block layout %}products{% endblock %}
+{% block illustration %}
+  <img class="hardware" src="{% static 'images/equipment.webp' %}" alt="">
+{% endblock %}
 {% block title %}Products | Bedrock Tech Solutions{% endblock %}
 {% block section_label %}Products{% endblock %}
-{% block heading %}Hardware &amp; equipment{% endblock %}
+{% block heading %}Hardware &amp; <em>equipment</em>{% endblock %}
 {% block intro %}Explore equipment for your workstations, network, servers, and storage.{% endblock %}
 
 {% block entries %}
-<ul class="showcase-grid" role="list" aria-label="Hardware and equipment">
+<ul class="product-index" role="list" aria-label="Hardware and equipment">
   {% for product in products %}
-    {% include "showcase_entry.html" with entry=product only %}
+    <li>
+      <details class="glass"{% if forloop.first %} open{% endif %}>
+        <summary>{{ product.title }}</summary>
+        <div class="product-detail">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.image_alt }}" loading="lazy">
+          {% endif %}
+          <p class="section-label">{{ product.category }}</p>
+          <p>{{ product.description|linebreaksbr }}</p>
+        </div>
+      </details>
+    </li>
   {% endfor %}
 </ul>
 <a class="button showcase-action" href="{% url 'home' %}#contact">Request a hardware quote</a>

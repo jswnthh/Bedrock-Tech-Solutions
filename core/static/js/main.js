@@ -28,15 +28,15 @@ const projectStack = document.querySelector('.project-stack--scroll');
 if (projectStack && 'ResizeObserver' in window) {
   const items = [...projectStack.querySelectorAll('.project-stack-item')];
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const inset = 16;
+  const header = document.querySelector('.site-header');
   const offset = 24;
-  const pin = index => inset + index * offset;
   let frame = 0;
-
-  items.forEach((item, index) => item.style.setProperty('--stack-top', `${pin(index)}px`));
 
   function updateStack() {
     frame = 0;
+    const inset = header.offsetHeight + 16;
+    const pin = index => inset + index * offset;
+    items.forEach((item, index) => item.style.setProperty('--stack-top', `${pin(index)}px`));
     const viewportHeight = document.documentElement.clientHeight;
     const heights = items.map(item => item.offsetHeight);
     const active = !motion.matches && items.every(
@@ -44,7 +44,7 @@ if (projectStack && 'ResizeObserver' in window) {
     );
     const last = items.length - 1;
     projectStack.toggleAttribute('data-stacked', active);
-    const tail = active ? viewportHeight - pin(last) - heights[last] + 32 : 0;
+    const tail = active ? Math.min(96, viewportHeight - pin(last) - heights[last]) : 0;
     projectStack.style.setProperty('--stack-end-space', `${tail}px`);
   }
 
@@ -53,6 +53,7 @@ if (projectStack && 'ResizeObserver' in window) {
   }
 
   const observer = new ResizeObserver(scheduleStack);
+  observer.observe(header);
   items.forEach(item => observer.observe(item));
   window.addEventListener('resize', scheduleStack);
   motion.addEventListener('change', scheduleStack);
