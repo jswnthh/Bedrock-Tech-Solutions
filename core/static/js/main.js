@@ -111,35 +111,35 @@ if (serviceWheel) {
     }
   }
 
-  // Leave passing page scrolls alone. A fully visible dial accepts wheel input.
-  let wheelDelta = 0;
-  let lastWheel = -Infinity;
-  let lastStep = -Infinity;
-  index.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey ||
-        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  // // Leave passing page scrolls alone. A fully visible dial accepts wheel input.
+  // let wheelDelta = 0;
+  // let lastWheel = -Infinity;
+  // let lastStep = -Infinity;
+  // index.addEventListener('wheel', event => {
+  //   if (event.ctrlKey || event.metaKey || event.shiftKey ||
+  //       Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
 
-    const bounds = index.getBoundingClientRect();
-    if (bounds.top < document.querySelector('.site-header').getBoundingClientRect().bottom ||
-        bounds.bottom > window.innerHeight || !event.cancelable) return;
+  //   const bounds = index.getBoundingClientRect();
+  //   if (bounds.top < document.querySelector('.site-header').getBoundingClientRect().bottom ||
+  //       bounds.bottom > window.innerHeight || !event.cancelable) return;
 
-    event.preventDefault();
-    const now = event.timeStamp;
-    const direction = Math.sign(event.deltaY);
-    if (now - lastWheel > 150 || Math.sign(wheelDelta) !== direction) wheelDelta = 0;
-    lastWheel = now;
+  //   event.preventDefault();
+  //   const now = event.timeStamp;
+  //   const direction = Math.sign(event.deltaY);
+  //   if (now - lastWheel > 150 || Math.sign(wheelDelta) !== direction) wheelDelta = 0;
+  //   lastWheel = now;
 
-    // Accumulate small trackpad deltas and limit repeats during a long gesture.
-    if (now - lastStep < 240) return;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1;
-    wheelDelta += event.deltaY * unit;
-    if (Math.abs(wheelDelta) < 32) return;
-    wheelDelta = 0;
-    lastStep = now;
-    const focused = index.contains(document.activeElement);
-    selectService(active + direction);
-    if (focused) choices[active].focus({ preventScroll: true });
-  }, { passive: false });
+  //   // Accumulate small trackpad deltas and limit repeats during a long gesture.
+  //   if (now - lastStep < 240) return;
+  //   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1;
+  //   wheelDelta += event.deltaY * unit;
+  //   if (Math.abs(wheelDelta) < 32) return;
+  //   wheelDelta = 0;
+  //   lastStep = now;
+  //   const focused = index.contains(document.activeElement);
+  //   selectService(active + direction);
+  //   if (focused) choices[active].focus({ preventScroll: true });
+  // }, { passive: false });
 
   // Horizontal swipes leave vertical scrolling and pinch zoom to the browser.
   let start;

@@ -233,7 +233,7 @@ button {
 .section,
 .showcase {
   min-height: calc(100vh - var(--header-offset));
-  min-height: calc(100dvh - var(--header-offset));
+  min-height: calc(100svh - var(--header-offset));
   align-content: center;
 }
 
@@ -429,7 +429,7 @@ em {
     gap: .75rem .5rem;
     padding: .375rem .5rem .375rem 1.125rem;
     border-radius: calc(var(--header-height) / 2);
-    max-height: calc(100dvh - 2 * var(--header-gap));
+    max-height: calc(100svh - 2 * var(--header-gap));
     overflow-y: auto;
   }
 
