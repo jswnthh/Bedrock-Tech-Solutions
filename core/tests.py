@@ -59,6 +59,29 @@ class ShowcaseImageTests(TestCase):
         product.image = 'showcase/updated.jpg'
         self.assertEqual(product.image_src, product.image.url)
 
+    @override_settings(DEBUG=False)
+    def test_missing_upload_uses_exact_bundled_photo_on_public_pages(self):
+        name = 'showcase/2026/12/denny-bu-Jth4utoCVNo-unsplash.jpg'
+        with TemporaryDirectory() as root, self.settings(MEDIA_ROOT=root):
+            project = Project.objects.create(
+                title='Network installation', image=name, is_published=True,
+                completed_on=timezone.localdate(),
+            )
+            for route in ('home', 'projects'):
+                response = self.client.get(reverse(route))
+                self.assertContains(response, f'src="/static/images/{name}"')
+                self.assertNotContains(response, project.image.url)
+
+            project.image.storage.save(name, SimpleUploadedFile('photo.jpg', b'local'))
+            self.assertEqual(project.image_src, project.image.url)
+
+    def test_remote_storage_needs_no_existence_check(self):
+        product = Product(image='showcase/remote.jpg')
+        with patch.object(product.image, 'storage') as storage:
+            storage.url.return_value = 'https://uploads.example.org/remote.jpg'
+            self.assertEqual(product.image_src, storage.url.return_value)
+            storage.exists.assert_not_called()
+
 
 class ShowcaseTests(TestCase):
     def test_products_show_categories_until_products_are_published(self):

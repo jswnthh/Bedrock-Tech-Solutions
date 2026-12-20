@@ -1,4 +1,7 @@
+from django.contrib.staticfiles import finders
+from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.templatetags.static import static
 
 
 class ShowcaseEntry(models.Model):
@@ -17,6 +20,13 @@ class ShowcaseEntry(models.Model):
     @property
     def image_src(self):
         if self.image:
+            # A deployment may include the bundled photo but not the local
+            # upload directory. Never probe remote storage during rendering.
+            storage = self.image.storage
+            if isinstance(storage, FileSystemStorage) and not storage.exists(self.image.name):
+                bundled = f'images/{self.image.name}'
+                if finders.find(bundled):
+                    return static(bundled)
             return self.image.url
         return self.image_url
 
