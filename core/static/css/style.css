@@ -979,13 +979,52 @@ body::after {
   display: block;
 }
 
-.company::after {
+.company-network {
+  --hairline-plate: var(--dark-panel);
+  --hairline-hi: var(--gold-hover);
+  --hairline-edge: #daa45b;
+  --hairline-mid: #aa7e45;
+  --hairline-lo: #886339;
+  --hairline-stroke: 1.2;
+  width: 100%;
+  height: clamp(12rem, 20vw, 21rem);
+  /* Let the tour continue under the pointer and allow touch scrolling. */
+  pointer-events: none;
+}
+
+.network-toggle {
+  position: absolute;
+  right: var(--space);
+  bottom: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 213 119 / 30%);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold-hover);
+}
+
+.network-toggle:hover { background: rgb(255 213 119 / 10%); }
+.network-toggle::before {
   content: "";
   display: block;
-  height: clamp(12rem, 20vw, 21rem);
-  background: url('../images/Vintage Mesa Sun Poster.png') left bottom / cover;
-  mix-blend-mode: soft-light;
-  mask-image: radial-gradient(ellipse 50% 50%, black 20%, transparent);
+  margin: auto;
+  width: .625rem;
+  height: .875rem;
+  border-inline: 3px solid;
+}
+
+.network-toggle.is-paused::before {
+  width: 0;
+  height: 0;
+  border: .45rem solid transparent;
+  border-left: .7rem solid;
+  border-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-toggle { display: none; }
+  .company-network svg * { transition: none; }
 }
 
 .contact .section-label { display: none; }
@@ -1309,7 +1348,7 @@ body::after {
   .enquiry-layout, .products { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .company { padding: 0; border: none; scroll-margin-top: 2rem; }
   .contact { scroll-margin-top: 1.5rem; }
-  .company::after { display: none; }
+  .network-toggle { right: 0; }
   .company em, .products em { display: inline; }
   .hardware { width: 100%; margin: 1rem auto -2rem; max-width: 26rem; }
   .horizon {

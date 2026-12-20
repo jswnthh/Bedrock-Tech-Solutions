@@ -220,7 +220,7 @@ class StaticCollectionTests(TestCase):
             for asset in ('css/style.css', 'js/main.js', 'images/valley.webp',
                           'images/mesa_tech.webp', 'images/mesa_tech-mobile.webp',
                           'images/bedrock.svg', 'images/scroll-cursor.svg',
-                          'images/Vintage Mesa Sun Poster.png',
+                          'js/about.js', 'vendor/hairline/relay.js', 'vendor/hairline/LICENSE',
                           'admin/css/base.css'):
                 with self.subTest(asset=asset):
                     self.assertGreater((Path(root) / asset).stat().st_size, 0)
