@@ -39,17 +39,12 @@ class Project(ShowcaseEntry):
 class Testimonial(models.Model):
     attribution = models.CharField(max_length=160)
     quote = models.TextField()
-    image = models.ImageField(upload_to='testimonials/%Y/%m/', blank=True)
-    is_published = models.BooleanField(default=False)
+    is_published = models.BooleanField(
+        default=False, help_text="Publish only client-approved wording and attribution.",
+    )
 
     class Meta:
         ordering = ('-pk',)
-
-    @property
-    def image_src(self):
-        if self.image:
-            return self.image.url
-        return ""
 
     def __str__(self):
         return self.attribution

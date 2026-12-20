@@ -39,7 +39,11 @@ Development uses `media/showcase/` and serves uploads under `/media/` when debug
 
 ### Production content and Render media
 
-Production hides projects marked with Sample:, Test:, Dummy: or Demo: and applies the same prefixes to the start of testimonial attribution or quote. Only published testimonials with reviewed IDs in `DJANGO_APPROVED_TESTIMONIAL_IDS` are public when debug is off. An empty list hides all testimonials. Review IDs against the target database and remove them when replacing content. See [P0 storage and visual review](docs/p0/README.md) for the optional Render disk setup.
+The homepage pairs up to three published projects with the two most recently added published testimonials. In Django admin, enter client-approved wording and attribution under Testimonials and select **Is published**. No project association is implied. With no published testimonials, the homepage shows projects alone.
+
+Migration 0004 removes the former testimonial table. Export any approved feedback from older installations before migrating. Migration 0005 creates an empty text-only table.
+
+Production excludes project titles, testimonial quotes and attributions starting with `Sample:`, `Test:`, `Dummy:` or `Demo:` from public display. See [P0 storage and visual review](docs/p0/README.md) for the optional Render disk setup.
 
 ## Release preparation
 

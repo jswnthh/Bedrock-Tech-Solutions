@@ -1,4 +1,4 @@
-<li{% if project_stack %} class="project-stack-item"{% endif %}>
+<li class="project-entry">
   <article class="showcase-entry glass">
     {% if entry.image_src %}
       <img src="{{ entry.image_src }}" alt="{{ entry.image_alt }}" loading="lazy" width="640" height="400">
@@ -9,12 +9,16 @@
           <time datetime="{{ entry.completed_on|date:'Y-m-d' }}">{{ entry.completed_on|date:"F Y" }}</time>
         {% endif %}
       </p>
-      {% if project_stack %}
+      {% if position and entry.title|slice:":8" == "Sample: " %}
+        <h3 aria-label="{{ entry.title }}"><span class="sample-label">Sample / 0{{ position }}</span>{{ entry.title|slice:"8:" }}</h3>
+      {% elif position %}
         <h3>{{ entry.title }}</h3>
       {% else %}
         <h2>{{ entry.title }}</h2>
       {% endif %}
-      <p>{{ entry.description|linebreaksbr }}</p>
+      {% if lead or not position %}
+        <p>{{ entry.description|linebreaksbr }}</p>
+      {% endif %}
     </div>
   </article>
 </li>

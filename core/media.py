@@ -6,7 +6,7 @@ from django.http import FileResponse, Http404
 from django.views.decorators.http import require_safe
 
 from .models import Product
-from .views import published_projects, published_testimonials
+from .views import published_projects
 
 IMAGE_TYPES = {
     '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
@@ -20,13 +20,10 @@ def serve_upload(request, name):
     content_type = IMAGE_TYPES.get(path.suffix.lower())
     if not content_type or '..' in path.parts or path.is_absolute():
         raise Http404
-    if name.startswith('testimonials/'):
-        allowed = published_testimonials().filter(image=name).exists()
-    elif name.startswith('showcase/'):
-        allowed = (Product.objects.filter(is_published=True, image=name).exists()
-                   or published_projects().filter(image=name).exists())
-    else:
-        allowed = False
+    allowed = name.startswith('showcase/') and (
+        Product.objects.filter(is_published=True, image=name).exists()
+        or published_projects().filter(image=name).exists()
+    )
     if not allowed:
         raise Http404
     try:

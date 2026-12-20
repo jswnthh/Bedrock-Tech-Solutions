@@ -42,7 +42,7 @@ Deployment checks still report security.W004, W008, W012 and W016 with debug off
 Start owner decisions during phase 1. Treat missing requirements as open until implemented or formally deferred in the versioned PRD.
 
 - [ ] **T08** Decide whether enquiries must be retained in admin. If retained, define minimum fields, authorization, deletion, backup and notification-failure semantics first. Test staff permissions and recovery.
-- [ ] **T09** Map PRD sections 4 and 6 to routes, sections and admin actions. Obtain verified business details and content. Agree on outstanding solutions, client, testimonial and contact scope. Keep sample content unpublished.
+- [ ] **T09** Map PRD sections 4 and 6 to routes, sections and admin actions. Obtain verified business details and content. Agree on outstanding solutions and contact scope. Keep sample content unpublished.
 - [ ] **T11** Review sample records with the owner. Verify drafts stay hidden after renaming and published completed work remains visible before changing the prefix guard.
 - [ ] **T13** Check meaningful and decorative image examples, descriptive alternatives and HTTPS availability.
 - [ ] **T20** Document the actual Django boundaries, database lifecycle, deployment checks and test commands. Reconcile recorded design exceptions and update PRD decisions with version history.

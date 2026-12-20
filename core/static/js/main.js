@@ -23,43 +23,6 @@ if (menuButton && navigation) {
   });
 }
 
-const projectStack = document.querySelector('.project-stack--scroll');
-
-if (projectStack && 'ResizeObserver' in window) {
-  const items = [...projectStack.querySelectorAll('.project-stack-item')];
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const header = document.querySelector('.site-header');
-  const offset = 24;
-  let frame = 0;
-
-  function updateStack() {
-    frame = 0;
-    const inset = header.offsetHeight + 16;
-    const pin = index => inset + index * offset;
-    items.forEach((item, index) => item.style.setProperty('--stack-top', `${pin(index)}px`));
-    const viewportHeight = document.documentElement.clientHeight;
-    const heights = items.map(item => item.offsetHeight);
-    const active = !motion.matches && items.every(
-      (_, index) => heights[index] + pin(index) <= viewportHeight
-    );
-    const last = items.length - 1;
-    projectStack.toggleAttribute('data-stacked', active);
-    const tail = active ? Math.min(96, viewportHeight - pin(last) - heights[last]) : 0;
-    projectStack.style.setProperty('--stack-end-space', `${tail}px`);
-  }
-
-  function scheduleStack() {
-    if (!frame) frame = requestAnimationFrame(updateStack);
-  }
-
-  const observer = new ResizeObserver(scheduleStack);
-  observer.observe(header);
-  items.forEach(item => observer.observe(item));
-  window.addEventListener('resize', scheduleStack);
-  motion.addEventListener('change', scheduleStack);
-  scheduleStack();
-}
-
 const serviceWheel = document.querySelector('.service-wheel');
 
 if (serviceWheel) {
@@ -111,35 +74,38 @@ if (serviceWheel) {
     }
   }
 
-  // // Leave passing page scrolls alone. A fully visible dial accepts wheel input.
-  // let wheelDelta = 0;
-  // let lastWheel = -Infinity;
-  // let lastStep = -Infinity;
-  // index.addEventListener('wheel', event => {
-  //   if (event.ctrlKey || event.metaKey || event.shiftKey ||
-  //       Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  // Leave passing page scrolls alone. A fully visible dial accepts wheel input.
+  const header = document.querySelector('.site-header');
+  let wheelDelta = 0;
+  let lastWheel = -Infinity;
+  let lastStep = -Infinity;
+  let lastDirection = 0;
+  index.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
 
-  //   const bounds = index.getBoundingClientRect();
-  //   if (bounds.top < document.querySelector('.site-header').getBoundingClientRect().bottom ||
-  //       bounds.bottom > window.innerHeight || !event.cancelable) return;
+    const bounds = index.getBoundingClientRect();
+    if (bounds.top < header.getBoundingClientRect().bottom ||
+        bounds.bottom > window.innerHeight || !event.cancelable) return;
 
-  //   event.preventDefault();
-  //   const now = event.timeStamp;
-  //   const direction = Math.sign(event.deltaY);
-  //   if (now - lastWheel > 150 || Math.sign(wheelDelta) !== direction) wheelDelta = 0;
-  //   lastWheel = now;
+    event.preventDefault();
+    const now = event.timeStamp;
+    const direction = Math.sign(event.deltaY);
+    if (now - lastWheel > 150 || Math.sign(wheelDelta) !== direction) wheelDelta = 0;
+    lastWheel = now;
 
-  //   // Accumulate small trackpad deltas and limit repeats during a long gesture.
-  //   if (now - lastStep < 240) return;
-  //   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1;
-  //   wheelDelta += event.deltaY * unit;
-  //   if (Math.abs(wheelDelta) < 32) return;
-  //   wheelDelta = 0;
-  //   lastStep = now;
-  //   const focused = index.contains(document.activeElement);
-  //   selectService(active + direction);
-  //   if (focused) choices[active].focus({ preventScroll: true });
-  // }, { passive: false });
+    // Accumulate small trackpad deltas and limit repeats during a long gesture.
+    if (direction === lastDirection && now - lastStep < 240) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1;
+    wheelDelta += event.deltaY * unit;
+    if (Math.abs(wheelDelta) < 32) return;
+    wheelDelta = 0;
+    lastStep = now;
+    lastDirection = direction;
+    const focused = index.contains(document.activeElement);
+    selectService(active + direction);
+    if (focused) choices[active].focus({ preventScroll: true });
+  }, { passive: false });
 
   // Horizontal swipes leave vertical scrolling and pinch zoom to the browser.
   let start;

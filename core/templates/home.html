@@ -95,29 +95,6 @@
     </div>
   </section>
 
-  <section class="home-projects section{% if not projects %} horizon{% endif %}" id="projects" aria-labelledby="home-projects-title">
-    <header class="wrap">
-      <h2 id="home-projects-title">Projects</h2>
-      {% if not projects %}
-        <p class="showcase-empty">Project write-ups will appear here once published.</p>
-      {% endif %}
-      <a class="button showcase-action" href="{% url 'projects' %}">View all projects</a>
-    </header>
-    {% if projects %}
-      <div class="wrap project-stack{% if projects|length > 1 %} project-stack--scroll{% endif %}">
-        <ul class="project-stack-list" role="list" aria-label="Recent projects">
-          {% for project in projects %}
-          {% include "showcase_entry.html" with entry=project project_stack=True only %}
-          {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
-  </section>
-
-  {% if testimonials or testimonial_preview %}
-    {% include "testimonials.html" %}
-  {% endif %}
-
   <div class="enquiry-layout section">
     <section class="company" id="company" aria-labelledby="company-title">
       <h2 id="company-title">About <em>Bedrock Tech Solutions</em></h2>
@@ -165,11 +142,45 @@
       </form>
     </section>
   </div>
-</main>
-{% endblock %}
 
-{% block extra_scripts %}
-  {% if testimonials or testimonial_preview %}
-    <script src="{% static 'js/testimonials.js' %}?v=2" defer></script>
-  {% endif %}
+  <section class="home-projects section{% if not projects and not testimonials %} horizon{% endif %}" id="projects" aria-labelledby="home-projects-title">
+    <header class="wrap{% if projects or testimonials %} spread-heading{% endif %}">
+      <h2 id="home-projects-title">
+        {% if projects and testimonials %}Projects <em>&amp; client voices</em>
+        {% elif testimonials %}Client voices
+        {% else %}Projects{% endif %}
+      </h2>
+      {% if not projects and not testimonials %}
+        <p class="showcase-empty">Project write-ups will appear here once published.</p>
+      {% endif %}
+      <a class="button showcase-action" href="{% url 'projects' %}">View all projects</a>
+    </header>
+    {% if projects or testimonials %}
+      <ul class="wrap project-spread" role="list" aria-labelledby="home-projects-title">
+        {% if projects.0 %}
+          {% include "showcase_entry.html" with entry=projects.0 position=1 lead=True only %}
+        {% endif %}
+        {% if testimonials.0 %}
+          {% include "client_quote.html" with entry=testimonials.0 only %}
+        {% endif %}
+        {% if projects.1 %}
+          {% include "showcase_entry.html" with entry=projects.1 position=2 only %}
+        {% endif %}
+        {% if testimonials.1 %}
+          {% include "client_quote.html" with entry=testimonials.1 only %}
+        {% endif %}
+        {% if projects.2 %}
+          {% include "showcase_entry.html" with entry=projects.2 position=3 only %}
+        {% endif %}
+      </ul>
+    {% endif %}
+  </section>
+
+  <section class="project-cta" aria-labelledby="project-cta-title">
+    <div class="wrap">
+      <h2 id="project-cta-title">Let's build on <em>solid ground.</em></h2>
+      <a class="button" href="#contact">Discuss your project</a>
+    </div>
+  </section>
+</main>
 {% endblock %}

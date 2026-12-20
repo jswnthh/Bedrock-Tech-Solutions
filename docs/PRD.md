@@ -39,7 +39,6 @@ The primary objective is to build a coherent, functional and maintainable websit
 | IT Solutions | Present business-specific solutions |
 | Products | Display hardware and equipment |
 | Projects | Showcase completed projects |
-| Clients | Display clients and testimonials |
 | Request a Quote | Collect customer requirements |
 | Contact | Provide contact information and enquiry form |
 
@@ -63,7 +62,7 @@ The primary objective is to build a coherent, functional and maintainable websit
 ### Public Website
 
 - Browse services, solutions and products.
-- View completed projects and testimonials.
+- View completed projects.
 - Submit customer enquiries.
 - Request quotations.
 - Contact the business through WhatsApp and email.
@@ -72,7 +71,7 @@ The primary objective is to build a coherent, functional and maintainable websit
 
 - Secure administrator login.
 - Manage services and products.
-- Manage projects and testimonials.
+- Manage projects.
 - View customer enquiries and quotation requests.
 - Update essential business information.
 

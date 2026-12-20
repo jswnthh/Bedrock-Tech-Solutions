@@ -219,48 +219,23 @@ class StaticCollectionTests(TestCase):
             call_command('collectstatic', interactive=False, verbosity=0)
             for asset in ('css/style.css', 'js/main.js', 'images/valley.webp',
                           'images/mesa_tech.webp', 'images/mesa_tech-mobile.webp',
-                          'images/bedrock.svg', 'images/Vintage Mesa Sun Poster.png',
+                          'images/bedrock.svg', 'images/scroll-cursor.svg',
+                          'images/Vintage Mesa Sun Poster.png',
                           'admin/css/base.css'):
                 with self.subTest(asset=asset):
                     self.assertGreater((Path(root) / asset).stat().st_size, 0)
 
 
-class TestimonialTests(TestCase):
-    @override_settings(DEBUG=False)
-    def test_only_published_feedback_is_public(self):
-        Testimonial.objects.create(attribution='Draft', quote='Unpublished test content')
-        self.assertNotContains(self.client.get('/'), 'id="testimonials"')
-        item = Testimonial.objects.create(attribution='Test author', quote='Test feedback', is_published=True)
-        with self.settings(APPROVED_TESTIMONIAL_IDS={item.pk}):
-            response = self.client.get('/')
-        self.assertContains(response, 'Test feedback')
-        self.assertContains(response, 'Test author')
-        self.assertNotContains(response, 'Unpublished test content')
-        self.assertNotContains(response, 'Design preview')
-
-    @override_settings(DEBUG=True)
-    def test_empty_preview_contains_no_quotes(self):
-        response = self.client.get('/')
-        self.assertContains(response, 'Design preview')
-        self.assertNotContains(response, '<blockquote>')
-
-    @override_settings(DEBUG=False, APPROVED_TESTIMONIAL_IDS=set())
-    def test_only_reviewed_non_sample_entries_are_shown(self):
-        item = Testimonial.objects.create(attribution='Reviewer', quote='Local fixture', is_published=True)
-        self.assertNotContains(self.client.get('/'), 'Local fixture')
-        with self.settings(APPROVED_TESTIMONIAL_IDS={item.pk}):
-            item.quote = ' Test: feedback'
-            item.save()
-            self.assertNotContains(self.client.get('/'), 'Test: feedback')
-            item.quote = 'Feedback'
-            item.attribution = 'SAMPLE: client'
-            item.save()
-            self.assertNotContains(self.client.get('/'), 'SAMPLE: client')
-
-    @override_settings(MEDIA_URL='https://uploads.example.org/media/')
-    def test_storage_url(self):
-        entry = Testimonial(image='testimonials/client photo.png')
-        self.assertEqual(entry.image_src, 'https://uploads.example.org/media/testimonials/client%20photo.png')
+class HomepageLayoutTests(TestCase):
+    def test_projects_lead_directly_to_enquiry_cta(self):
+        for debug in (True, False):
+            with self.subTest(debug=debug), self.settings(DEBUG=debug):
+                response = self.client.get(reverse('home'))
+                self.assertContains(response, 'id="projects"')
+                after_projects = response.content.decode().split('id="projects"', 1)[1].split('</section>', 1)[1]
+                self.assertTrue(after_projects.lstrip().startswith('<section class="project-cta"'))
+                self.assertContains(response, 'href="#contact">Discuss your project</a>')
+                self.assertContains(response, 'id="contact"')
 
 
 class MediaDeliveryTests(TestCase):
@@ -283,3 +258,39 @@ class MediaDeliveryTests(TestCase):
             self.addCleanup(response.close)
             self.assertEqual(response['Content-Type'], 'image/jpeg')
             self.assertEqual(b''.join(response.streaming_content), b'example')
+
+
+class ProjectSpreadTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_public_spread_uses_only_reviewed_feedback(self):
+        Testimonial.objects.create(quote='Draft', attribution='Private')
+        for quote, attribution in [
+            ('Older entry', 'Older author'), ('Entry one', 'Author one'),
+            ('Entry two', 'Author two'), ('Demo: example', 'Preview'),
+            ('Internal', ' Test: author'),
+        ]:
+            Testimonial.objects.create(quote=quote, attribution=attribution, is_published=True)
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, '<blockquote>', count=2)
+        self.assertContains(response, 'Entry two')
+        self.assertContains(response, 'Author one')
+        for text in ('Draft', 'Older entry', 'Demo: example', 'Internal'):
+            self.assertNotContains(response, text)
+        self.assertNotContains(response, 'Project write-ups will appear here')
+
+    def test_projects_and_quotes_are_independent(self):
+        for i in range(4):
+            Project.objects.create(title=f'Project {i}', completed_on=timezone.localdate(),
+                                   is_published=True)
+        entry = Testimonial.objects.create(quote='<em>Preview</em>', attribution='Editor')
+        response = self.client.get(reverse('home'))
+        self.assertNotContains(response, 'client voices')
+        self.assertNotContains(response, '<blockquote>')
+        entry.is_published = True
+        entry.save()
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'client voices')
+        self.assertContains(response, '<blockquote>&lt;em&gt;Preview&lt;/em&gt;</blockquote>')
+        self.assertContains(response, 'class="project-entry"', count=3)
+        self.assertNotContains(response, 'Project 3')
+        self.assertNotContains(self.client.get(reverse('projects')), '<blockquote>')

@@ -75,21 +75,15 @@ def projects(request):
     })
 
 
-def published_testimonials():
-    entries = Testimonial.objects.filter(is_published=True)
-    if settings.DEBUG:
-        return entries
-    return (entries.filter(pk__in=settings.APPROVED_TESTIMONIAL_IDS)
-            .exclude(attribution__iregex=PREVIEW_PREFIX).exclude(quote__iregex=PREVIEW_PREFIX))
-
-
 def home(request):
-    testimonials = list(published_testimonials())
+    testimonials = Testimonial.objects.filter(is_published=True)
+    if not settings.DEBUG:
+        testimonials = (testimonials.exclude(attribution__iregex=PREVIEW_PREFIX)
+                        .exclude(quote__iregex=PREVIEW_PREFIX))
     context = {
         'services': SERVICES,
         'projects': published_projects()[:3],
-        'testimonials': testimonials,
-        'testimonial_preview': settings.DEBUG and not testimonials,
+        'testimonials': testimonials[:2],
     }
 
     if request.method == 'POST':

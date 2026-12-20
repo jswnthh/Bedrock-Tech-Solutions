@@ -79,8 +79,11 @@ The desktop composition follows the illustrated concept. The service orbit retai
 - Chrome measured a 30% smaller selector area at 1440px (778 × 717 to 715 × 544) and 29% at 390px. All 12 titles stayed centred when selected across eight widths. Keyboard wraparound, touch swipe, directional controls, normal scrolling and reduced preferences passed.
 - [x] Restore vertical wheel input over the fully visible selector. Fade desktop labels to 76% and 58% away from the centre, with 66% on phone neighbours. Chrome verified wraparound, small accumulated deltas and ordinary page scrolling outside the selector.
 
-### Testimonials
+### Closing CTA
 
-- [x] Place approved client feedback between Projects and About. Adapt the supplied React Bits InfiniteSpiral to native JavaScript. Show a labeled project-image preview only in debug mode when no testimonial is published.
-- [x] Check desktop and phone layouts, single and multiple entries, reduced motion and wraparound. All 15 Django tests passed.
-- [ ] Publish approved quotes, attribution and optional images through Django admin. The public section remains hidden until publication.
+- [x] Follow Projects directly with the dark closing CTA linking back to the enquiry form.
+
+### Projects and client voices
+
+- [x] Replace the homepage sticky stack with Concept A. Show up to three completed projects and two independent published testimonials. Collapse unused slots and retain the empty-state landscape.
+- [x] Check the grid at 320, 390, 704, 768, 959, 960, 1024, 1440 and 1920px. Chrome found no card overlaps or horizontal overflow. All 17 Django tests passed.

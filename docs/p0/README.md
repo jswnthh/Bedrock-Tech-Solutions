@@ -20,7 +20,7 @@ The local preview used an isolated template copy, the existing navigation, frost
 ## Verification
 
 - Checked the baseline, A, B, C, Products and Projects for page and header overflow at widths 320, 375, 390, 480, 600, 768, 769, 820, 1024, 1280, 1440, 1536 and 1920. No overflow observed. Confirmed selected desktop and phone source, headline, native scrolling and service control. No service scripts changed.
-- Restored the original valley.webp from repository history. Upload tests exercise the configured file URL and the legacy remote URL fallback. Static collection, media delivery, project exclusions, testimonial gating and existing enquiry tests are covered by the Django suite.
+- Restored the original valley.webp from repository history. Upload tests exercise the configured file URL and the legacy remote URL fallback. Static collection, media delivery, project exclusions and existing enquiry tests are covered by the Django suite.
 - Two local Django processes used the same temporary SQLite and media directories with debug disabled. The first saved a product image. The second fetched the original bytes via the production media route and checked visibility rules. This verifies application behaviour on a retained volume. It does not verify the actual Render service or a remote redeploy.
 
 ## Optional single-instance Render setup
@@ -32,10 +32,9 @@ DJANGO_DEBUG=False
 DJANGO_MEDIA_ROOT=/var/data/media
 DJANGO_SQLITE_PATH=/var/data/db.sqlite3
 DJANGO_SERVE_LOCAL_MEDIA=True
-DJANGO_APPROVED_TESTIMONIAL_IDS=
 ```
 
 1. Back up the database and uploads. Provision the disk and verify the paths are writable. An empty disk starts with no records or uploaded files. Restore approved data and its matching media tree before switching traffic. Do not ship the development database. Keep any existing managed database configuration separate.
 2. Collect static assets at build time. Run migrations for disk-backed SQLite at runtime, before the production server starts, because build and pre-deploy jobs cannot access the disk. Keep backups outside the disk. WhiteNoise handles static assets only.
-3. The optional Django route streams only published raster uploads from the showcase and testimonials directories. Leave the switch off for external storage that supplies its own URLs. Avoid public uploads of sensitive material. Existing static copies in the repository are independent of publication flags. Review those before release.
+3. The optional Django route streams only published raster uploads from the showcase directory. Leave the switch off for external storage that supplies its own URLs. Avoid public uploads of sensitive material. Existing static copies in the repository are independent of publication flags. Review those before release.
 4. On staging, upload a permitted image through admin, verify its URL and record, restart and redeploy the same service, then compare the downloaded bytes and database record. Verify sample and unapproved entries remain absent, unpublished image routes return 404 and the empty Projects view loads the valley. No deployment has been made.
