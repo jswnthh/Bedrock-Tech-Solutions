@@ -39,6 +39,15 @@ class Product(ShowcaseEntry):
 class Project(ShowcaseEntry):
     completed_on = models.DateField()
 
+    @property
+    def card_preview(self):
+        """Smaller derivatives of the bundled sample photographs only."""
+        if self.image and self.title.startswith('Sample: ') and self.image.name.endswith('.jpg'):
+            preview = 'images/' + self.image.name.removesuffix('.jpg') + '.webp'
+            if finders.find(preview):
+                return static(preview)
+        return ''
+
     class Meta:
         ordering = ('-completed_on', 'title', 'pk')
 

@@ -611,14 +611,21 @@ em {
   width: calc(100% - 2 * var(--gutter));
   grid-template-areas: "heading index" "detail index" "controls index";
   grid-template-columns: minmax(0, 36fr) minmax(0, 60fr);
-  grid-template-rows: 2fr auto 1fr;
-  gap: 1.5rem 4%;
+  grid-template-rows: auto auto auto;
+  gap: 1rem 4%;
   align-items: center;
 }
 
 .is-enhanced .service-wheel-heading {
   grid-area: heading;
   align-self: end;
+}
+
+.services-art {
+  display: block;
+  width: min(100%, 44svh);
+  height: auto;
+  margin-top: .75rem;
 }
 
 .service-wheel.is-enhanced h2 {
@@ -761,6 +768,8 @@ em {
 }
 
 @media (max-width: 48rem) {
+  .work.section { padding-block: calc(var(--header-offset) + 1.5rem) 1.5rem; }
+
   .service-wheel.is-enhanced {
     grid-template-areas: "heading" "index" "detail" "controls";
     grid-template-columns: minmax(0, 1fr);
@@ -770,6 +779,10 @@ em {
   }
 
   .service-wheel.is-enhanced h2 { font-size: clamp(2.5rem, 11vw, 3.5rem); }
+  .services-art {
+    width: min(86%, 34svh, 22rem);
+    margin: .5rem auto 0;
+  }
   .service-wheel-index {
     width: 100%;
     grid-template-rows: repeat(3, 1fr);
@@ -781,6 +794,24 @@ em {
   .service-wheel-index button { font-size: clamp(1.0625rem, 4.7vw, 1.5rem); }
   .service-wheel-index button.is-edge:not(:hover) { opacity: .66; }
   .service-wheel-controls, .service-wheel.is-enhanced .service-list { justify-self: center; }
+}
+
+/* On short screens keep the illustration and headline on one row. */
+@media (max-width: 48rem) and (max-height: 48rem) {
+  .is-enhanced .service-wheel-heading {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    text-align: left;
+  }
+
+  .service-wheel-heading .section-label { margin-bottom: .5rem; }
+  .service-wheel.is-enhanced h2 { font-size: min(7.35vw, 2.75rem); }
+  .services-art {
+    grid-area: 1 / 2 / 3;
+    width: min(100%, 14rem);
+    margin: 0 auto;
+  }
 }
 
 .home-projects {
@@ -863,6 +894,8 @@ body::after {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
   body::before {
     animation: ambient-drift 40s ease-in-out infinite alternate;
   }
@@ -1125,6 +1158,9 @@ body::after {
   min-height: clamp(24rem, 36vw, 32rem);
   align-items: end;
   background: var(--ink);
+  /* The photograph completely covers the glass backdrop. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .showcase-entry img {

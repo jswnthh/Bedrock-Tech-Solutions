@@ -84,6 +84,23 @@ class ShowcaseImageTests(TestCase):
 
 
 class ShowcaseTests(TestCase):
+    @override_settings(DEBUG=True)
+    def test_bento_loads_preview_early_and_archive_keeps_original(self):
+        project = Project.objects.create(
+            title='Sample: Office network upgrade', is_published=True,
+            completed_on=timezone.localdate(),
+            image='showcase/2026/12/denny-bu-Jth4utoCVNo-unsplash.jpg',
+        )
+        preview = '/static/images/showcase/2026/12/denny-bu-Jth4utoCVNo-unsplash.webp'
+        home = self.client.get(reverse('home'))
+        self.assertContains(home, f'srcset="{preview} 1x"')
+        self.assertContains(home, 'loading="eager" fetchpriority="low"')
+        archive = self.client.get(reverse('projects'))
+        self.assertContains(archive, 'loading="lazy"')
+        self.assertNotContains(archive, preview)
+        project.title = 'Network installation'
+        self.assertEqual(project.card_preview, '')
+
     def test_products_show_categories_until_products_are_published(self):
         url = reverse('products')
         product = Product.objects.create(
@@ -241,7 +258,7 @@ class StaticCollectionTests(TestCase):
         with TemporaryDirectory() as root, self.settings(STATIC_ROOT=root, DEBUG=False):
             call_command('collectstatic', interactive=False, verbosity=0)
             for asset in ('css/style.css', 'js/main.js', 'images/valley.webp',
-                          'images/mesa_masscots.webp',
+                          'images/mesa_masscots.webp', 'images/blob_Services.webp',
                           'images/bedrock.svg', 'images/scroll-cursor.svg',
                           'js/about.js', 'vendor/hairline/relay.js', 'vendor/hairline/LICENSE',
                           'admin/css/base.css'):

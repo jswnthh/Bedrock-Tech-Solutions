@@ -1,8 +1,13 @@
 <li class="project-entry">
   <article class="showcase-entry glass">
-    {% if entry.image_src %}
-      <img src="{{ entry.image_src }}" alt="{{ entry.image_alt }}" loading="lazy" width="640" height="400">
-    {% endif %}
+    {% with src=entry.image_src %}
+      {% if src %}
+        <img src="{{ src }}" alt="{{ entry.image_alt }}" width="640" height="400" decoding="async"
+          {% if position %}loading="eager" fetchpriority="low"
+            {% with preview=entry.card_preview %}{% if preview %}srcset="{{ preview }} 1x"{% endif %}{% endwith %}
+          {% else %}loading="lazy"{% endif %}>
+      {% endif %}
+    {% endwith %}
     <div class="showcase-entry-copy">
       <p class="section-label">
         {{ entry.category }}{% if entry.completed_on %} ·
