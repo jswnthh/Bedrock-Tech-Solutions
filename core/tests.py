@@ -217,7 +217,9 @@ class StaticCollectionTests(TestCase):
         self.assertEqual(settings.STATIC_ROOT, settings.BASE_DIR / 'staticfiles')
         with TemporaryDirectory() as root, self.settings(STATIC_ROOT=root, DEBUG=False):
             call_command('collectstatic', interactive=False, verbosity=0)
-            for asset in ('css/style.css', 'js/main.js', 'images/Vintage Mesa Sun Poster.png',
+            for asset in ('css/style.css', 'js/main.js', 'images/valley.webp',
+                          'images/mesa_tech.webp', 'images/mesa_tech-mobile.webp',
+                          'images/bedrock.svg', 'images/Vintage Mesa Sun Poster.png',
                           'admin/css/base.css'):
                 with self.subTest(asset=asset):
                     self.assertGreater((Path(root) / asset).stat().st_size, 0)
@@ -228,8 +230,9 @@ class TestimonialTests(TestCase):
     def test_only_published_feedback_is_public(self):
         Testimonial.objects.create(attribution='Draft', quote='Unpublished test content')
         self.assertNotContains(self.client.get('/'), 'id="testimonials"')
-        Testimonial.objects.create(attribution='Test author', quote='Test feedback', is_published=True)
-        response = self.client.get('/')
+        item = Testimonial.objects.create(attribution='Test author', quote='Test feedback', is_published=True)
+        with self.settings(APPROVED_TESTIMONIAL_IDS={item.pk}):
+            response = self.client.get('/')
         self.assertContains(response, 'Test feedback')
         self.assertContains(response, 'Test author')
         self.assertNotContains(response, 'Unpublished test content')
@@ -240,3 +243,43 @@ class TestimonialTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Design preview')
         self.assertNotContains(response, '<blockquote>')
+
+    @override_settings(DEBUG=False, APPROVED_TESTIMONIAL_IDS=set())
+    def test_only_reviewed_non_sample_entries_are_shown(self):
+        item = Testimonial.objects.create(attribution='Reviewer', quote='Local fixture', is_published=True)
+        self.assertNotContains(self.client.get('/'), 'Local fixture')
+        with self.settings(APPROVED_TESTIMONIAL_IDS={item.pk}):
+            item.quote = ' Test: feedback'
+            item.save()
+            self.assertNotContains(self.client.get('/'), 'Test: feedback')
+            item.quote = 'Feedback'
+            item.attribution = 'SAMPLE: client'
+            item.save()
+            self.assertNotContains(self.client.get('/'), 'SAMPLE: client')
+
+    @override_settings(MEDIA_URL='https://uploads.example.org/media/')
+    def test_storage_url(self):
+        entry = Testimonial(image='testimonials/client photo.png')
+        self.assertEqual(entry.image_src, 'https://uploads.example.org/media/testimonials/client%20photo.png')
+
+
+class MediaDeliveryTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_disk_delivery_is_limited_to_published_images(self):
+        from django.http import Http404
+        from django.test import RequestFactory
+        from .media import serve_upload
+
+        with TemporaryDirectory() as root, self.settings(MEDIA_ROOT=root):
+            request = RequestFactory().get('/')
+            entry = Product.objects.create(image=SimpleUploadedFile('photo.jpg', b'example'))
+            name = entry.image.name
+            for invalid in (name, '../photo.jpg', 'showcase/example.html', 'private/photo.jpg'):
+                with self.assertRaises(Http404):
+                    serve_upload(request, invalid)
+            entry.is_published = True
+            entry.save()
+            response = serve_upload(request, name)
+            self.addCleanup(response.close)
+            self.assertEqual(response['Content-Type'], 'image/jpeg')
+            self.assertEqual(b''.join(response.streaming_content), b'example')

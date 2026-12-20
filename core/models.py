@@ -1,5 +1,5 @@
 from django.db import models
-from django.templatetags.static import static
+
 
 class ShowcaseEntry(models.Model):
     title = models.CharField(max_length=160)
@@ -17,7 +17,7 @@ class ShowcaseEntry(models.Model):
     @property
     def image_src(self):
         if self.image:
-            return static(f'images/{self.image.name}')
+            return self.image.url
         return self.image_url
 
 
@@ -48,8 +48,8 @@ class Testimonial(models.Model):
     @property
     def image_src(self):
         if self.image:
-            return static(f'images/{self.image.name}')
-        return 
+            return self.image.url
+        return ""
 
     def __str__(self):
         return self.attribution

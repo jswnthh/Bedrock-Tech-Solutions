@@ -10,7 +10,10 @@
   --gold-hover: #ffd577;
   --ochre: #815014;
   --field: #fffdf7;
-  --error: #8a3325;
+  --error: #ffb6a1;
+  --espresso: #17130f;
+  --dark-panel: #372c21;
+  --dark-muted: #d6c4ac;
   --display: 'Redaction 10', Georgia, serif;
   --body: Cabin, system-ui, sans-serif;
   --mono: 'IBM Plex Mono', monospace;
@@ -26,7 +29,6 @@
   --veil: rgb(255 249 237 / 46%);
   --reflection: linear-gradient(145deg, var(--rim), transparent 48%, var(--veil));
   --lift: inset 0 1px var(--rim), 0 12px 32px -16px rgb(129 80 20 / 28%);
-  --recess: inset 0 2px 6px rgb(38 31 24 / 8%), 0 1px var(--rim);
   --gleam: linear-gradient(180deg, var(--gold-hover), var(--gold) 55%, #eaa72c);
   --gleam-hover: linear-gradient(180deg, #ffe4a6, #ffcd62 55%, #f3b33a);
   --halo: 0 0 0 4px rgb(246 189 67 / 35%);
@@ -256,8 +258,14 @@ button {
   z-index: -1;
   width: 100%;
   height: 100%;
+}
+
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 62% 30%;
+  object-position: 74% 35%;
 }
 
 /* Extend the landscape behind the floating navigation without shifting the copy. */
@@ -362,7 +370,7 @@ em {
 
 .quote-form small {
   font-size: .875rem;
-  color: var(--muted);
+  color: var(--dark-muted);
   font-weight: 400;
 }
 
@@ -372,11 +380,10 @@ em {
   width: 100%;
   min-height: 3rem;
   padding: .625rem .75rem;
-  border: 1px solid var(--muted);
+  border: 1px solid #a58c70;
   border-radius: .75rem;
-  box-shadow: var(--recess);
-  background-color: var(--field);
-  color: var(--ink);
+  background-color: var(--ink);
+  color: var(--paper);
   font-weight: 400;
 }
 
@@ -390,8 +397,8 @@ em {
 
 .form-status {
   padding: .75rem 1rem;
-  border-inline-start: 3px solid var(--ochre);
-  background: var(--parchment);
+  border-inline-start: 3px solid var(--gold);
+  background: var(--ink);
 }
 
 .form-error {
@@ -400,12 +407,20 @@ em {
 }
 
 .site-footer {
-  padding-block: 1.5rem;
-  background: var(--parchment);
+  padding-block: 2rem;
+  background: var(--espresso);
+  color: var(--parchment);
+  border-top: 1px solid rgb(249 235 209 / 12%);
 }
 
+.site-footer .brand-mark { background: var(--gold-hover); }
+.site-footer a:hover { color: var(--gold-hover); }
+
+.quote-form :focus-visible,
+.site-footer :focus-visible { outline-color: var(--gold-hover); }
+
 .site-footer p {
-  color: var(--muted);
+  color: var(--dark-muted);
   font-size: .875rem;
 }
 
@@ -510,7 +525,18 @@ em {
 }
 
 .work.section {
-  padding-block: clamp(2rem, 6vh, 5rem);
+  /* Let the section extend behind the floating pill, with room below it. */
+  --work-space: clamp(1rem, 4svh, 3rem);
+  scroll-margin-top: calc(-1 * var(--header-offset));
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: calc(var(--header-offset) + var(--work-space) + 2rem) var(--work-space);
+}
+
+@media (max-height: 40rem) {
+  .work.section {
+    padding-block: calc(var(--header-offset) + 1rem) 1rem;
+  }
 }
 
 .enquiry-toast {
@@ -564,7 +590,7 @@ em {
   width: calc(100% - 2 * var(--gutter));
   grid-template-areas: "heading index" "detail index" "controls index";
   grid-template-columns: minmax(0, 36fr) minmax(0, 60fr);
-  grid-template-rows: 1.5fr auto 1fr;
+  grid-template-rows: 2fr auto 1fr;
   gap: 1.5rem 4%;
   align-items: center;
 }
@@ -727,6 +753,15 @@ em {
   .service-wheel-index button { font-size: clamp(1.0625rem, 4.7vw, 1.5rem); }
   .service-wheel-index button.is-edge:not(:hover) { opacity: .66; }
   .service-wheel-controls, .service-wheel.is-enhanced .service-list { justify-self: center; }
+}
+
+.home-projects,
+.testimonials {
+  border-block-start: 1px solid var(--hairline);
+  background:
+    linear-gradient(165deg, rgb(246 189 67 / 16%), transparent 40rem),
+    linear-gradient(var(--parchment), transparent 100%);
+  box-shadow: inset 0 1px var(--veil);
 }
 
 .project-stack-list {
@@ -892,7 +927,7 @@ body::after {
 .quote-form select:focus,
 .quote-form textarea:focus {
   box-shadow: var(--halo);
-  border-color: var(--ochre);
+  border-color: var(--gold-hover);
 }
 
 .quote-form button:disabled {
@@ -901,8 +936,7 @@ body::after {
   box-shadow: none;
 }
 
-.header-inner,
-.site-footer {
+.header-inner {
   background-color: var(--paper);
   box-shadow: var(--lift);
 }
@@ -913,8 +947,7 @@ body::after {
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass,
-  .header-inner,
-  .site-footer {
+  .header-inner {
     background-color: var(--surface, var(--milk));
     background-image: var(--reflection);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -935,14 +968,33 @@ body::after {
   gap: var(--rhythm);
 }
 
+.enquiry-layout {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-inline: max(var(--gutter), 50% - 40rem);
+  padding-top: calc(var(--header-offset) + var(--rhythm));
+  background: radial-gradient(ellipse at 12% 90%, rgb(129 80 20 / 52%), transparent 65%), var(--ink);
+  color: var(--paper);
+}
+
+.enquiry-layout em { color: var(--gold-hover); }
+
+.enquiry-layout .quote-form {
+  color-scheme: dark;
+  --glass-edge: linear-gradient(145deg, rgb(255 226 170 / 40%), transparent 55%, rgb(255 213 119 / 20%));
+  background: linear-gradient(135deg, rgb(255 213 119 / 7%), transparent 60%), rgb(55 44 33 / 78%);
+  box-shadow: 0 16px 40px -20px rgb(15 11 8 / 60%);
+}
+
 .enquiry-layout .section-intro {
+  color: var(--parchment);
   max-width: 45ch;
   margin-top: 1rem;
 }
 
 .company {
   position: relative;
-  border-right: 1px solid var(--hairline);
+  border-right: 1px solid rgb(249 235 209 / 20%);
   padding-right: var(--space);
 }
 
@@ -956,7 +1008,7 @@ body::after {
   display: block;
   height: clamp(12rem, 20vw, 21rem);
   background: url('../images/Vintage Mesa Sun Poster.png') left bottom / cover;
-  mix-blend-mode: multiply;
+  mix-blend-mode: soft-light;
   mask-image: radial-gradient(ellipse 50% 50%, black 20%, transparent);
 }
 
@@ -1127,9 +1179,10 @@ body::after {
   .hero-art {
     top: auto;
     height: clamp(19rem, 73vw, 29rem);
-    object-position: 92% center;
     mask-image: linear-gradient(transparent, black 17%);
   }
+
+  .hero-art img { object-position: 90% center; }
 
   .hero-copy {
     width: 100%;
@@ -1140,7 +1193,8 @@ body::after {
   .hero h1 { font-size: clamp(2.5rem, 12.6vw, 4rem); }
   .hero p { max-width: 32ch; margin: 1rem auto 1.5rem; padding-inline: .5rem; }
   .enquiry-layout, .products { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
-  .company { padding: 0; border: none; }
+  .company { padding: 0; border: none; scroll-margin-top: 2rem; }
+  .contact { scroll-margin-top: 1.5rem; }
   .company::after { display: none; }
   .company em, .products em { display: inline; }
   .hardware { width: 100%; margin: 1rem auto -2rem; max-width: 26rem; }
@@ -1150,6 +1204,7 @@ body::after {
     background-size: 100% 72.5vw, 145% auto;
   }
   .footer-inner { flex-direction: column; align-items: start; }
+  .site-footer nav { column-gap: 1rem; }
 }
 
 @media (max-width: 37.5rem) {
@@ -1179,12 +1234,12 @@ body::after {
 @media (prefers-reduced-transparency: reduce) {
   .service-wheel-index::before,
   .glass,
-  .header-inner,
-  .site-footer {
+  .header-inner {
     background: var(--field);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .enquiry-layout .quote-form { background: var(--dark-panel); }
   .glass::before, .hero-copy::after, .button::after, body::after { display: none; }
 }
 

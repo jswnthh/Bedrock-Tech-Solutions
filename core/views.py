@@ -57,13 +57,16 @@ def products(request):
     })
 
 
+PREVIEW_PREFIX = r'^\s*(sample|test|dummy|demo)\s*:'
+
+
 def published_projects():
     entries = Project.objects.filter(
         is_published=True, completed_on__lte=timezone.localdate(),
     )
     if settings.DEBUG:
         return entries
-    return entries.exclude(title__istartswith='Sample:')
+    return entries.exclude(title__iregex=PREVIEW_PREFIX)
 
 
 def projects(request):
@@ -72,8 +75,16 @@ def projects(request):
     })
 
 
+def published_testimonials():
+    entries = Testimonial.objects.filter(is_published=True)
+    if settings.DEBUG:
+        return entries
+    return (entries.filter(pk__in=settings.APPROVED_TESTIMONIAL_IDS)
+            .exclude(attribution__iregex=PREVIEW_PREFIX).exclude(quote__iregex=PREVIEW_PREFIX))
+
+
 def home(request):
-    testimonials = list(Testimonial.objects.filter(is_published=True))
+    testimonials = list(published_testimonials())
     context = {
         'services': SERVICES,
         'projects': published_projects()[:3],

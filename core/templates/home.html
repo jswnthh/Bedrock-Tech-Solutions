@@ -16,8 +16,11 @@
 {% endif %}
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
-    <img class="hero-art" src="{% static 'images/mesa.webp' %}" alt="" width="1774" height="887"
-      fetchpriority="high">
+    <picture class="hero-art">
+      <source media="(max-width: 48rem)" srcset="{% static 'images/mesa_tech-mobile.webp' %}">
+      <img src="{% static 'images/mesa_tech.webp' %}" alt="" width="1774" height="887"
+        fetchpriority="high">
+    </picture>
     <div class="wrap hero-frame">
       <div class="hero-copy glass" data-enter>
         <h1 id="hero-title">IT infrastructure<br>on <em>solid ground.</em></h1>
@@ -115,7 +118,7 @@
     {% include "testimonials.html" %}
   {% endif %}
 
-  <div class="wrap enquiry-layout section">
+  <div class="enquiry-layout section">
     <section class="company" id="company" aria-labelledby="company-title">
       <h2 id="company-title">About <em>Bedrock Tech Solutions</em></h2>
       <p class="section-intro">We plan, install and support IT infrastructure for businesses, from workstations and networks to servers, backups and security systems.</p>

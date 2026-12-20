@@ -110,7 +110,7 @@ WSGI_APPLICATION = 'bedrock.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': Path(os.getenv('DJANGO_SQLITE_PATH') or BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -153,7 +153,12 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.getenv('DJANGO_MEDIA_ROOT') or BASE_DIR / 'media')
+SERVE_LOCAL_MEDIA = env_bool('DJANGO_SERVE_LOCAL_MEDIA', False)
+APPROVED_TESTIMONIAL_IDS = {
+    int(value) for value in os.getenv('DJANGO_APPROVED_TESTIMONIAL_IDS', '').split(',')
+    if value.strip()
+}
 
 
 # Email

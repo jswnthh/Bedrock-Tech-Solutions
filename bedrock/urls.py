@@ -10,3 +10,7 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+elif settings.SERVE_LOCAL_MEDIA:
+    from core.media import serve_upload
+
+    urlpatterns.append(path('media/<path:name>', serve_upload))

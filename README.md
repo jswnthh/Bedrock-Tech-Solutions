@@ -37,6 +37,10 @@ In Django admin, choose an image file and enter descriptive alt text on a Produc
 
 Development uses `media/showcase/` and serves uploads under `/media/` when debug is enabled. In production, provide persistent writable storage for `MEDIA_ROOT`, back it up and serve `/media/` as non-executable public files separately from static assets. Uploaded files are public even if the entry is a draft. Only upload material intended for publication. Clearing or replacing an upload leaves the old file in storage.
 
+### Production content and Render media
+
+Production hides projects marked with Sample:, Test:, Dummy: or Demo: and applies the same prefixes to the start of testimonial attribution or quote. Only published testimonials with reviewed IDs in `DJANGO_APPROVED_TESTIMONIAL_IDS` are public when debug is off. An empty list hides all testimonials. Review IDs against the target database and remove them when replacing content. See [P0 storage and visual review](docs/p0/README.md) for the optional Render disk setup.
+
 ## Release preparation
 
 Use a stable secret supplied by the deployment environment, DJANGO_DEBUG=False and a comma-separated DJANGO_ALLOWED_HOSTS list of approved hostnames. Never put secrets in source files, example settings, build output or public static directories. Use a production WSGI or ASGI server compatible with the target environment. The application entry points are `bedrock.wsgi:application` and `bedrock.asgi:application`. Choose and provision the server separately. Review migrations and back up existing data before applying migrations.
