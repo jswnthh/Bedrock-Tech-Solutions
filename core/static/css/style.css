@@ -247,17 +247,27 @@ button {
   position: relative;
   display: grid;
   align-items: center;
-  padding-block: clamp(2rem, 4vw, 4rem);
-  background: var(--sky);
+  padding-block: clamp(2rem, 4vw, 4rem) clamp(3rem, 9vw, 10rem);
   isolation: isolate;
+}
+
+/* Extend the sky behind the pill and keep the illustrated ridge in view. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--header-offset)) 0 0;
+  z-index: -2;
+  background: linear-gradient(125deg, #ffdc9e, var(--parchment) 75%);
 }
 
 .hero-art {
   position: absolute;
-  inset: 0;
+  right: 0;
+  bottom: 0;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: min(50vw, 100% + 1rem);
+  mask-image: linear-gradient(transparent, black 12%);
 }
 
 .hero-art img {
@@ -265,24 +275,18 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 74% 35%;
+  object-position: 38% 55%;
 }
 
-/* Extend the landscape behind the floating navigation without shifting the copy. */
-@media (min-width: 48.01rem) {
-  .hero-art {
-    top: calc(-1 * var(--header-offset));
-    height: calc(100% + var(--header-offset));
-  }
-}
+.hero-frame { width: min(92%, 110rem); }
 
 .hero-copy {
-  width: 52%;
-  padding: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3.5vw, 3rem);
+  width: min(34.75vw, 41rem);
+  padding: min(2.35vw, 2.75rem);
 }
 
 .hero h1 {
-  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  font-size: min(4.35vw, 5.125rem);
   line-height: 1.06;
   letter-spacing: -.055em;
 }
@@ -291,9 +295,26 @@ em {
   color: var(--ochre);
 }
 
+.hero h1 em {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero h1 em::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -.12em -.07em;
+  height: .17em;
+  background: linear-gradient(95deg, var(--ochre), #cc7714 40%, #e9a22d 75%, var(--ochre));
+  clip-path: polygon(0 77%, 3% 59%, 14% 39%, 27% 22%, 40% 12%, 56% 8%,
+    70% 10%, 83% 18%, 95% 34%, 100% 49%, 99% 59%, 93% 51%, 80% 40%,
+    65% 34%, 50% 35%, 36% 42%, 23% 54%, 10% 76%, 1% 100%);
+  pointer-events: none;
+}
+
 .hero p {
   max-width: 43ch;
-  margin-block: 1.5rem;
+  margin-block: clamp(1.5rem, 2.5vw, 3rem) clamp(1rem, 1.75vw, 2rem);
   font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
   text-wrap: pretty;
 }
@@ -865,28 +886,11 @@ body::after {
   pointer-events: none;
 }
 
-/* The hero catches the strongest reflection. Reading surfaces diffuse it. */
 .glass {
   position: relative;
   background: var(--field);
   border-radius: var(--radius-glass);
   box-shadow: var(--lift);
-}
-
-.hero-copy.glass {
-  --surface: rgb(255 249 237 / 30%);
-  box-shadow: var(--glass-shadow);
-}
-
-.hero-copy::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  width: 35%;
-  height: 4px;
-  background: radial-gradient(ellipse, var(--field), transparent 70%);
-  pointer-events: none;
 }
 
 .quote-form {
@@ -923,12 +927,6 @@ body::after {
     background-image: var(--reflection);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
-  }
-
-  .hero-copy {
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    background-image: var(--glass-surface);
   }
 }
 
@@ -992,38 +990,7 @@ body::after {
   pointer-events: none;
 }
 
-.network-toggle {
-  position: absolute;
-  right: var(--space);
-  bottom: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid rgb(255 213 119 / 30%);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--gold-hover);
-}
-
-.network-toggle:hover { background: rgb(255 213 119 / 10%); }
-.network-toggle::before {
-  content: "";
-  display: block;
-  margin: auto;
-  width: .625rem;
-  height: .875rem;
-  border-inline: 3px solid;
-}
-
-.network-toggle.is-paused::before {
-  width: 0;
-  height: 0;
-  border: .45rem solid transparent;
-  border-left: .7rem solid;
-  border-right: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .network-toggle { display: none; }
   .company-network svg * { transition: none; }
 }
 
@@ -1323,32 +1290,56 @@ body::after {
   }
 }
 
-@media (max-width: 48rem) {
+@media (min-aspect-ratio: 16/9) {
+  .hero-art {
+    width: clamp(65%, 200svh - 9rem, 100%);
+    mask-image: linear-gradient(transparent, black 12%), linear-gradient(to right, transparent, black 30%);
+    mask-composite: intersect;
+  }
+}
+
+@media (min-width: 39.01rem) and (max-height: 30rem) {
+  .hero { padding-block: .75rem; }
+  .hero-copy { padding-block: .875rem; }
+  .hero p { font-size: 1rem; line-height: 1.35; margin-block: .75rem; }
+}
+
+@media (max-width: 39rem), (max-aspect-ratio: 1/1) {
+  .hero-frame { width: 90%; }
   .hero {
-    padding-block: 2rem clamp(15rem, 60vw, 23rem);
-    background: var(--sky);
+    padding-block: 1.5rem clamp(49vw, 53svh, 76vw);
   }
 
   .hero-art {
-    top: auto;
-    height: clamp(19rem, 73vw, 29rem);
-    mask-image: linear-gradient(transparent, black 17%);
+    width: 100%;
+    height: clamp(50vw, 54svh, 77vw);
+    mask-image: linear-gradient(transparent, black 13%);
   }
 
-  .hero-art img { object-position: 90% center; }
+  .hero-art img { object-position: right center; }
 
   .hero-copy {
-    width: 100%;
+    width: min(100%, 36rem);
+    margin-inline: auto;
     text-align: center;
-    padding: 2rem .5rem;
+    padding: clamp(1.25rem, 5vw, 2rem) .75rem;
   }
 
-  .hero h1 { font-size: clamp(2.5rem, 12.6vw, 4rem); }
-  .hero p { max-width: 32ch; margin: 1rem auto 1.5rem; padding-inline: .5rem; }
+  .hero h1 { font-size: min(11.95vw, 4.5rem); }
+  .hero p { max-width: 34ch; margin: 1.65rem auto 1.5rem; padding-inline: .5rem; }
+}
+
+@media (max-width: 30rem) and (max-height: 44rem) {
+  .hero { padding-block: 1rem min(70vw, 36svh); }
+  .hero-art { height: min(72vw, 37svh); }
+  .hero-copy { padding-block: .75rem; }
+  .hero p { font-size: 1rem; line-height: 1.4; margin-block: 1.25rem 1rem; }
+}
+
+@media (max-width: 48rem) {
   .enquiry-layout, .products { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .company { padding: 0; border: none; scroll-margin-top: 2rem; }
   .contact { scroll-margin-top: 1.5rem; }
-  .network-toggle { right: 0; }
   .company em, .products em { display: inline; }
   .hardware { width: 100%; margin: 1rem auto -2rem; max-width: 26rem; }
   .horizon {
@@ -1393,7 +1384,7 @@ body::after {
     backdrop-filter: none;
   }
   .enquiry-layout .quote-form { background: var(--dark-panel); }
-  .glass::before, .hero-copy::after, .button::after, body::after { display: none; }
+  .glass::before, .button::after, body::after { display: none; }
 }
 
 .project-cta {

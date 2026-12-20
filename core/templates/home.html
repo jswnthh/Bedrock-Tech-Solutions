@@ -17,12 +17,11 @@
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
     <picture class="hero-art">
-      <source media="(max-width: 48rem)" srcset="{% static 'images/mesa_tech-mobile.webp' %}">
-      <img src="{% static 'images/mesa_tech.webp' %}" alt="" width="1774" height="887"
+      <img src="{% static 'images/mesa_masscots.webp' %}" alt="" width="1774" height="887"
         fetchpriority="high">
     </picture>
     <div class="wrap hero-frame">
-      <div class="hero-copy glass" data-enter>
+      <div class="hero-copy" data-enter>
         <h1 id="hero-title">IT infrastructure<br>on <em>solid ground.</em></h1>
         <p>Bedrock Tech Solutions plans, installs and supports the networks and systems your business runs on.</p>
         <a class="button" href="#work">Explore our services</a>
@@ -100,8 +99,7 @@
       <h2 id="company-title">About <em>Bedrock Tech Solutions</em></h2>
       <p class="section-intro">We plan, install and support IT infrastructure for businesses, from workstations and networks to servers, backups and security systems.</p>
       <div class="company-network" aria-hidden="true"></div>
-      <button class="network-toggle" type="button" aria-label="Pause network animation" hidden></button>
-      <script type="module" src="{% static 'js/about.js' %}"></script>
+      <script type="module" src="{% static 'js/about.js' %}?v=2"></script>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">

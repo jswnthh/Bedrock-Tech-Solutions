@@ -241,7 +241,7 @@ class StaticCollectionTests(TestCase):
         with TemporaryDirectory() as root, self.settings(STATIC_ROOT=root, DEBUG=False):
             call_command('collectstatic', interactive=False, verbosity=0)
             for asset in ('css/style.css', 'js/main.js', 'images/valley.webp',
-                          'images/mesa_tech.webp', 'images/mesa_tech-mobile.webp',
+                          'images/mesa_masscots.webp',
                           'images/bedrock.svg', 'images/scroll-cursor.svg',
                           'js/about.js', 'vendor/hairline/relay.js', 'vendor/hairline/LICENSE',
                           'admin/css/base.css'):
